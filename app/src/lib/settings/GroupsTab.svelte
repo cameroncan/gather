@@ -191,7 +191,7 @@
 					<h2>{c.name} groups</h2>
 					<p class="st-sub">In the order they appear in announcements.</p>
 				</header>
-				<table class="st-table">
+				<table class="st-table cards groups">
 					<thead>
 						<tr>
 							<th></th><th>Name</th>
@@ -202,15 +202,15 @@
 					<tbody>
 						{#each list as g, i (g.id)}
 							<tr class:retired={!g.active}>
-								<td class="st-nowrap">
+								<td class="st-nowrap st-c-move">
 									<span class="st-move">
 										<button type="button" aria-label="Move {g.name} up" disabled={i === 0} onclick={() => move(c.id, i, -1)}>▲</button>
 										<button type="button" aria-label="Move {g.name} down" disabled={i === list.length - 1} onclick={() => move(c.id, i, 1)}>▼</button>
 									</span>
 								</td>
-								<td><input aria-label="Group name" value={g.name} maxlength="40" onchange={(e) => rename(c.id, 'groups', g, e.currentTarget.value)} /></td>
+								<td class="st-c-name"><input aria-label="Group name" value={g.name} maxlength="40" onchange={(e) => rename(c.id, 'groups', g, e.currentTarget.value)} /></td>
 								{#if c.has_sunday}
-									<td>
+									<td class="st-c-lesson">
 										<select aria-label="{g.name} 4th-Sunday lesson" value={g.lesson_audience ?? ''}
 											onchange={(e) => update(c.id, 'groups', g.id, { lesson_audience: e.currentTarget.value || null }).then((err) => { if (!err) g.lesson_audience = e.currentTarget.value || null; })}>
 											<option value="">Shared lessons only</option>
@@ -219,8 +219,11 @@
 										</select>
 									</td>
 								{/if}
-								<td class="st-center">
-									<input type="checkbox" aria-label="{g.name} active" checked={g.active} onchange={(e) => setActive(c.id, g, e.currentTarget)} />
+								<td class="st-center st-c-active">
+									<label class="st-check">
+										<input type="checkbox" aria-label="{g.name} active" checked={g.active} onchange={(e) => setActive(c.id, g, e.currentTarget)} />
+										<span class="st-phone-only" aria-hidden="true">Active</span>
+									</label>
 								</td>
 							</tr>
 						{/each}

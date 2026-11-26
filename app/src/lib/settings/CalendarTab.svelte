@@ -161,30 +161,30 @@
 
 		{#if rows.length}
 			<div class="st-scroll">
-				<table class="st-table cards">
+				<table class="st-table cards dates">
 					<thead><tr><th>Date</th><th>Why</th><th>Cancels</th><th>For</th><th></th></tr></thead>
 					<tbody>
 						{#each rows as b (b.id)}
 							<tr>
-								<td>
+								<td class="st-c-date">
 									<input type="date" aria-label="Date" min={today} value={b.date} onchange={(e) => change(b, { date: e.currentTarget.value })} />
 								</td>
-								<td class="wide">
+								<td class="wide st-c-why">
 									<input aria-label="Why" value={b.reason} maxlength="80" onchange={(e) => change(b, { reason: e.currentTarget.value })} />
 									{#if rowError[b.id]}<p class="error small" role="alert">{rowError[b.id]}</p>{/if}
 								</td>
-								<td>
+								<td class="st-c-cancels">
 									<select aria-label="Cancels" value={b.applies_to} onchange={(e) => change(b, { applies_to: e.currentTarget.value as Scope })}>
 										{#each SCOPES as s (s.id)}<option value={s.id}>{s.label}</option>{/each}
 									</select>
 								</td>
-								<td>
+								<td class="st-c-for">
 									<select aria-label="For" value={b.community_id ?? ''} onchange={(e) => change(b, { community_id: e.currentTarget.value || null })}>
 										<option value="">Whole ward</option>
 										{#each communities as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
 									</select>
 								</td>
-								<td>
+								<td class="st-c-x">
 									<button type="button" class="st-x" aria-label="Remove {formatDay(b.date)} ({communityName(b.community_id)})"
 										title="Remove" onclick={() => remove(b)}>✕</button>
 								</td>

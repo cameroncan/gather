@@ -228,6 +228,12 @@
 	.tabs::-webkit-scrollbar {
 		display: none;
 	}
+	/* Phones and small tablets: the dates are cards (grid.css) and the whole page scrolls */
+	@media (max-width: 760px) {
+		:global(body .shell:has(.plan-page)) {
+			height: auto;
+		}
+	}
 	@media (max-width: 600px) {
 		.chips {
 			flex-wrap: nowrap;

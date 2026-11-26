@@ -336,3 +336,87 @@
 		grid-column: 1 / -1;
 	}
 }
+
+/* Room for a dropdown's arrow, so a long choice doesn't run into it */
+.st-table select,
+.st-inline select {
+	padding-right: 26px;
+}
+.st-phone-only {
+	display: none;
+}
+.st-table .st-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	cursor: pointer;
+}
+
+@media (max-width: 640px) {
+	/* Fields in cards look like fields (there's no hover on a phone) */
+	.st-table.cards input:not([type='checkbox']):not(:focus),
+	.st-table.cards select:not(:focus) {
+		border-bottom-color: var(--line);
+		border-radius: 0;
+	}
+	.st-phone-only {
+		display: inline;
+		font-size: 0.86rem;
+		color: var(--muted);
+	}
+
+	/* Groups: ▲▼ Name ☑ Active, with the 4th-Sunday lesson underneath */
+	.st-table.groups tr {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-areas:
+			'move name active'
+			'. lesson lesson';
+		align-items: center;
+	}
+	.st-table.groups .st-c-move {
+		grid-area: move;
+	}
+	.st-table.groups .st-c-name {
+		grid-area: name;
+	}
+	.st-table.groups .st-c-lesson {
+		grid-area: lesson;
+	}
+	.st-table.groups .st-c-active {
+		grid-area: active;
+	}
+	.st-table.groups .st-c-name input {
+		font-weight: 600;
+	}
+
+	/* No-meeting dates: date and ✕, the reason, then what it cancels and for whom */
+	.st-table.dates tr {
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto;
+		grid-template-areas:
+			'date date x'
+			'why why why'
+			'cancels cancels cancels'
+			'for for for';
+		align-items: center;
+	}
+	.st-table.dates .st-c-date {
+		grid-area: date;
+		width: auto;
+	}
+	.st-table.dates .st-c-date input {
+		width: auto;
+		font-weight: 600;
+	}
+	.st-table.dates .st-c-why {
+		grid-area: why;
+	}
+	.st-table.dates .st-c-cancels {
+		grid-area: cancels;
+	}
+	.st-table.dates .st-c-for {
+		grid-area: for;
+	}
+	.st-table.dates .st-c-x {
+		grid-area: x;
+	}
+}

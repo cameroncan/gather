@@ -234,7 +234,7 @@
 							{#each roles as role (role.id)}
 								{@const cell = row.cells[role.id]}
 								{@const count = cell.value.split(',').filter((s) => s.trim()).length}
-								<td class="pg-w-md" class:flash={cell.flash}
+								<td class="pg-w-md pg-c-role" class:flash={cell.flash} data-label={`${role.name} ×${role.slots}`}
 									onfocusin={() => (focusKey = `${row.date}|${role.id}`)}
 									onfocusout={() => (focusKey = null)}>
 									<PeopleInput label={`${role.name} on ${formatDay(row.date)}`} bind:value={cell.value}

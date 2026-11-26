@@ -87,6 +87,7 @@
 .pg-table input:not([type='checkbox']),
 .pg-table select {
 	padding: 6px 7px;
+
 	border-radius: 6px;
 	border-color: transparent;
 	background: transparent;
@@ -104,6 +105,9 @@
 }
 .pg-table input.gap:not(:focus) {
 	border-bottom: 1px dashed var(--warn);
+}
+.pg-table select {
+	padding-right: 24px;
 }
 .pg-w-sm {
 	min-width: 7rem;
@@ -441,8 +445,8 @@ tr.pg-note td {
 	gap: 8px;
 }
 
-/* Phones: dragging doesn't work on touch, so keep just ▲▼; drop the help line */
-@media (pointer: coarse), (max-width: 600px) {
+/* Touch screens and card view: dragging doesn't work there, so keep just ▲▼; drop the help line */
+@media (pointer: coarse), (max-width: 760px) {
 	.pg-grip {
 		display: none;
 	}
@@ -451,5 +455,213 @@ tr.pg-note td {
 	}
 	.pg-table .pg-date {
 		padding: 6px 4px;
+	}
+}
+
+/* Phones and small tablets: each date is a card instead of a row in a wide table.
+     [▲▼] Wed, Dec 2 · Building night        ⋯
+     What are we doing?___________________________
+     7–8:30p      Church ▾
+     In charge   Names…
+     + Note
+   Lessons put the link buttons beside the title; Sunday assignments list one labelled line per role. */
+@media (max-width: 760px) {
+	.pg-scroll {
+		overflow: visible;
+		background: none;
+		border: 0;
+		border-radius: 0;
+	}
+	.pg-table,
+	.pg-table tbody {
+		display: block;
+	}
+	.pg-table thead {
+		display: none;
+	}
+	.pg-table tbody tr {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-areas:
+			'date date menu'
+			'what what what'
+			'time where where'
+			'who who who'
+			'notes notes notes';
+		align-items: center;
+		column-gap: 6px;
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		padding: 8px 8px 10px;
+		margin-bottom: 8px;
+	}
+	.pg-table td {
+		display: block;
+		position: static;
+		padding: 0;
+		border: 0;
+		background: none;
+		min-width: 0;
+	}
+	.pg-table .pg-date {
+		grid-area: date;
+		padding: 0 0 4px;
+	}
+	.pg-table .pg-menu-cell {
+		grid-area: menu;
+		align-self: start;
+		justify-self: end;
+	}
+	.pg-table .pg-titlecell {
+		grid-area: what;
+	}
+	.pg-table .pg-c-time {
+		grid-area: time;
+	}
+	.pg-table .pg-c-where {
+		grid-area: where;
+	}
+	.pg-table .pg-c-who {
+		grid-area: who;
+	}
+	.pg-table .pg-c-notes {
+		grid-area: notes;
+	}
+	/* Lessons: title and link buttons share a line */
+	.pg-table tbody tr:has(.pg-linkcell) {
+		grid-template-areas:
+			'date date menu'
+			'what what link'
+			'who who who';
+	}
+	.pg-table .pg-linkcell {
+		grid-area: link;
+	}
+	/* Sunday assignments: date, then one line per role */
+	.pg-table tbody tr:has(.pg-c-role) {
+		display: grid;
+		grid-template-columns: 1fr;
+		grid-template-areas: none;
+		row-gap: 2px;
+	}
+	.pg-table tbody tr:has(.pg-c-role) .pg-date,
+	.pg-table .pg-c-role {
+		grid-area: auto;
+	}
+	/* Labels the table header gave */
+	.pg-table td[data-label] {
+		display: grid;
+		grid-template-columns: 5.5rem minmax(0, 1fr);
+		align-items: center;
+		gap: 6px;
+	}
+	.pg-table td[data-label]::before {
+		content: attr(data-label);
+		font-size: 0.78rem;
+		color: var(--muted);
+		padding-left: 7px;
+	}
+	/* No-meeting days, notes and empty states stay a simple line */
+	.pg-table tbody tr.pg-blackout,
+	.pg-table tbody tr.pg-note,
+	.pg-table tbody tr.pg-empty {
+		display: block;
+		padding: 10px 12px;
+	}
+	.pg-table tbody tr.pg-empty {
+		padding: 0;
+	}
+	.pg-table tr.pg-blackout td {
+		display: inline;
+		padding: 0;
+		background: none;
+	}
+	.pg-table tr.pg-blackout .pg-date::after {
+		content: ' · ';
+	}
+	.pg-table tr.pg-note td {
+		padding: 0;
+	}
+	.pg-note-body {
+		position: static;
+		max-width: none;
+	}
+	.pg-table tbody tr.pg-note {
+		margin-top: -4px;
+		border-color: var(--warn);
+	}
+
+	/* Fields: full width, and visibly tappable (there's no hover on a phone) */
+	.pg-table input:not([type='checkbox']),
+	.pg-table select {
+		width: 100%;
+		min-width: 0;
+		font-size: 16px; /* below 16px, iPhones zoom in on focus */
+	}
+	.pg-table .pg-titlecell input {
+		font-weight: 600;
+	}
+	.pg-table input:not(:focus),
+	.pg-table select:not(:focus) {
+		border-color: transparent;
+		border-bottom-color: var(--line);
+		border-radius: 0;
+	}
+	.pg-table .pg-cellbtn {
+		font-size: 0.9rem;
+		padding: 8px 7px;
+	}
+	.pg-notes {
+		max-width: 100%;
+	}
+	.pg-tags {
+		max-width: none;
+	}
+	/* Date first, the ▲▼ swap buttons side by side at the right */
+	.pg-table .pg-handle {
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: 8px;
+	}
+	.pg-table .pg-moves {
+		order: 2;
+		flex-direction: row;
+		gap: 2px;
+	}
+	.pg-move {
+		font-size: 0.8rem;
+		padding: 6px 8px;
+		border-radius: 6px;
+	}
+	.pg-menu > summary {
+		padding: 6px 10px;
+	}
+
+	/* Row states move from the cells to the card */
+	.pg-table tbody tr.pg-conflict {
+		background: color-mix(in srgb, var(--warn) 12%, var(--surface));
+	}
+	.pg-table tr.pg-conflict td {
+		background: none;
+	}
+	.pg-table tbody tr.pg-failed {
+		box-shadow: inset 3px 0 0 var(--bad);
+	}
+	.pg-table tr.pg-failed td:first-child {
+		box-shadow: none;
+	}
+	.pg-table tbody tr.pg-blackout {
+		background: var(--bg);
+		color: var(--muted);
+		font-size: 0.86rem;
+	}
+	.pg-table tr.pg-cancelled .pg-titlecell input {
+		text-decoration: line-through;
+	}
+	.pg-foot {
+		position: static;
+		border-top: 0;
+		padding: 4px 0;
 	}
 }

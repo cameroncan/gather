@@ -25,22 +25,20 @@
 
 <div class="shell">
 	<header class="top">
-		<div class="left">
-			<a class="brand" href="/">Gather</a>
-			{#if auth.person}
-				<nav aria-label="Main">
-					<a href="/" aria-current={page.url.pathname === '/' ? 'page' : undefined}>Upcoming</a>
-					<a href="/plan" aria-current={page.url.pathname.startsWith('/plan') || page.url.pathname.startsWith('/g/') ? 'page' : undefined}>Plan</a>
-					<a href="/announce" aria-current={page.url.pathname.startsWith('/announce') || page.url.pathname.startsWith('/a/') ? 'page' : undefined}>Announcements</a>
-					{#if auth.person.is_admin}
-						<a href="/settings" aria-current={page.url.pathname.startsWith('/settings') ? 'page' : undefined}>Settings</a>
-					{/if}
-				</nav>
-			{/if}
-		</div>
+		<a class="brand" href="/">Gather</a>
+		{#if auth.person}
+			<nav aria-label="Main">
+				<a href="/" aria-current={page.url.pathname === '/' ? 'page' : undefined}>Upcoming</a>
+				<a href="/plan" aria-current={page.url.pathname.startsWith('/plan') || page.url.pathname.startsWith('/g/') ? 'page' : undefined}>Plan</a>
+				<a href="/announce" aria-current={page.url.pathname.startsWith('/announce') || page.url.pathname.startsWith('/a/') ? 'page' : undefined}>Announcements</a>
+				{#if auth.person.is_admin}
+					<a href="/settings" aria-current={page.url.pathname.startsWith('/settings') ? 'page' : undefined}>Settings</a>
+				{/if}
+			</nav>
+		{/if}
 		{#if auth.session}
 			<div class="who">
-				{#if auth.person}<span>{auth.person.name}</span>{/if}
+				{#if auth.person}<span class="name">{auth.person.name}</span>{/if}
 				<button type="button" class="link" onclick={() => auth.signOut()}>Sign out</button>
 			</div>
 		{/if}
@@ -128,23 +126,27 @@
 		display: grid;
 		gap: 20px;
 	}
+	/* Gather · Upcoming Plan Announcements Settings · name, Sign out. On phones the links get a
+	   row of their own under the name and Sign out. */
 	.top {
-		display: flex;
-		justify-content: space-between;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-areas: 'brand nav who';
 		align-items: center;
-		gap: 12px;
+		gap: 6px 18px;
 		padding-top: env(safe-area-inset-top);
 	}
-	.left {
-		display: flex;
-		align-items: center;
-		gap: 18px;
-		flex-wrap: wrap;
+	.brand {
+		grid-area: brand;
 	}
 	nav {
+		grid-area: nav;
 		display: flex;
 		flex-wrap: wrap;
 		gap: 4px 14px;
+	}
+	.who {
+		grid-area: who;
 	}
 	nav a {
 		color: var(--muted);
@@ -152,10 +154,38 @@
 		font-size: 0.95rem;
 		padding-block: 4px;
 		border-bottom: 2px solid transparent;
+		white-space: nowrap;
 	}
 	nav a[aria-current='page'] {
 		color: var(--fg);
 		border-bottom-color: var(--accent);
+	}
+	@media (max-width: 640px) {
+		.top {
+			grid-template-columns: auto minmax(0, 1fr);
+			grid-template-areas:
+				'brand who'
+				'nav nav';
+		}
+		.who {
+			justify-self: end;
+			min-width: 0;
+		}
+		nav {
+			flex-wrap: nowrap;
+			justify-content: space-between;
+			gap: 12px;
+			overflow-x: auto;
+			scrollbar-width: none;
+			border-bottom: 1px solid var(--line);
+		}
+		nav::-webkit-scrollbar {
+			display: none;
+		}
+		nav a {
+			padding-block: 8px 6px;
+			margin-bottom: -1px;
+		}
 	}
 	/* Shared form controls */
 	:global(.btn) {
@@ -208,6 +238,14 @@
 		background: var(--bg);
 		color: var(--fg);
 	}
+	/* Phones: below 16px, an iPhone zooms the whole page in when a field is tapped */
+	@media (max-width: 640px) {
+		:global(input:not([type='checkbox'])),
+		:global(select),
+		:global(textarea) {
+			font-size: 16px;
+		}
+	}
 	:global(textarea) {
 		resize: vertical;
 		min-height: 4.5em;
@@ -228,5 +266,11 @@
 		align-items: center;
 		font-size: 0.9rem;
 		color: var(--muted);
+		white-space: nowrap;
+	}
+	.name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		min-width: 0;
 	}
 </style>

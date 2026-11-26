@@ -12,10 +12,11 @@ const FIRST_MONTH = '2026-09'; // the guide's Sunday lessons began in September 
 const MAX_MONTHS = 14;
 const TITLE_MAX = 60;
 
-/** Page text, or null when the page doesn't exist (a month that isn't published yet). */
+/** Page text, or null when the page doesn't exist (a month that isn't published yet). The site
+ * answers 401 rather than 404 for months it hasn't published. */
 async function get(url) {
 	const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Gather lesson import)' } });
-	if (res.status === 404) return null;
+	if (res.status === 404 || res.status === 401) return null;
 	if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
 	return res.text();
 }
@@ -60,7 +61,11 @@ export async function loadLessons(startMonth, log = () => {}) {
 		const mm = String(month).padStart(2, '0');
 		const dir = `${BASE}/${year}/${mm}/fsy-lessons`;
 		const intro = await get(`${dir}/00-intro?lang=eng`);
-		if (intro === null) break; // not published yet
+		if (intro === null) {
+			// Not published yet. The current month always is, so failing on it means the import is blocked.
+			if (i === 0) throw new Error(`${dir}: couldn't read the current month. Is the site turning the import away?`);
+			break;
+		}
 		const slugs = [
 			...new Set([...intro.matchAll(new RegExp(`href="/study/ftsoy/${year}/${mm}/fsy-lessons/([^"?#]+)`, 'g'))].map((m) => m[1]))
 		].filter((s) => /^0[1-4][ab]?-/.test(s));

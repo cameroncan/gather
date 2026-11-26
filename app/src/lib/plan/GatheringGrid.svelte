@@ -732,7 +732,7 @@
 							</td>
 
 							{#if kind !== 'lesson'}
-								<td>
+								<td class="pg-c-time">
 									<button type="button" class="pg-cellbtn" class:unusual={`${row.ed.start}-${row.ed.end}` !== usualTime}
 										disabled={off} aria-label={`Time on ${formatDay(row.ed.date)}`} onclick={() => openDialog(row, 'time')}>
 										{compactTimeRange(row.ed.start, row.ed.end) || 'Set'}
@@ -756,7 +756,7 @@
 									<button type="button" class="pg-icon" disabled={off} title="Edit link" aria-label="Edit lesson link" onclick={() => openDialog(row, 'link')}>✎</button>
 								</td>
 							{:else}
-								<td>
+								<td class="pg-c-where">
 									<div class="pg-where">
 										<select class="pg-w-sm" aria-label="Where" bind:value={row.ed.place} disabled={off} onchange={() => onPlaceChange(row)}>
 											{#if row.ed.place === ''}<option value="">Not decided</option>{/if}
@@ -777,14 +777,14 @@
 								</td>
 							{/if}
 
-							<td class="pg-w-md">
+							<td class="pg-w-md pg-c-who" data-label={kind === 'lesson' ? 'Teaching' : 'In charge'}>
 								<PeopleInput label={kind === 'lesson' ? 'Teaching' : 'In charge'} bind:value={row.ed.people}
 									suggestions={names.get(yearOf(row.ed.date)) ?? []} disabled={off} gap={!off && !row.ed.people}
 									placeholder="Names, comma-separated" onCommit={(list) => commitPeople(row, list)} />
 							</td>
 
 							{#if kind !== 'lesson'}
-								<td>
+								<td class="pg-c-notes">
 									<button type="button" class="pg-cellbtn pg-notes" class:empty={!row.ed.notes} disabled={off}
 										aria-label={`Notes for ${formatDay(row.ed.date)}`} onclick={() => openDialog(row, 'notes')}>
 										{row.ed.notes || '+ Note'}
@@ -852,7 +852,7 @@
 						{/if}
 					{/if}
 				{:else}
-					<tr><td colspan={columns} class="muted" style="padding: 14px">Nothing scheduled in this range.</td></tr>
+					<tr class="pg-empty"><td colspan={columns} class="muted" style="padding: 14px">Nothing scheduled in this range.</td></tr>
 				{/each}
 			</tbody>
 		</table>
