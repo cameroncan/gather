@@ -1,0 +1,338 @@
+/* Shared styles for the Settings screens (global, prefixed st-). */
+
+/* Every control on a line is the same height, whatever the browser's default for its type
+   (date, time, email, select and buttons all differ otherwise). */
+.settings-page {
+	--st-h: 2.5rem; /* forms */
+	--st-row-h: 2.25rem; /* fields inside tables and lists */
+}
+.settings-page input:not([type='checkbox']),
+.settings-page select {
+	height: var(--st-h);
+	padding-top: 0;
+	padding-bottom: 0;
+	line-height: normal;
+	min-width: 0;
+}
+.settings-page .btn {
+	height: var(--st-h);
+	padding-top: 0;
+	padding-bottom: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	white-space: nowrap;
+}
+.settings-page .st-table input:not([type='checkbox']),
+.settings-page .st-table select,
+.settings-page .st-inline input:not([type='checkbox']),
+.settings-page .st-inline select,
+.settings-page .st-inline .btn {
+	height: var(--st-row-h);
+}
+/* Fields stack label, control and hint with margins rather than a grid gap. Password managers
+   (LastPass, for one) slip an empty element in after a text box; in a grid that element gets its
+   own 4px gap and pushes that box up out of line with its neighbours. */
+.settings-page .field {
+	display: block;
+}
+.settings-page .field > label,
+.settings-page .field > .label {
+	display: block;
+	margin-bottom: 4px;
+}
+.settings-page .field > input,
+.settings-page .field > select {
+	display: block;
+	width: 100%;
+}
+.settings-page .field > .hint {
+	display: block;
+	margin-top: 4px;
+}
+.settings-page input[type='checkbox'] {
+	width: 1rem;
+	height: 1rem;
+	margin: 0;
+	vertical-align: middle;
+}
+
+.st-card {
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	padding: 16px;
+	display: grid;
+	gap: 12px;
+	min-width: 0;
+}
+.st-card > header {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+.st-card h2 {
+	font-size: 1.05rem;
+}
+.st-card h3 {
+	font-size: 0.95rem;
+}
+.st-sub {
+	font-size: 0.86rem;
+	color: var(--muted);
+}
+.st-stack {
+	display: grid;
+	gap: 16px;
+}
+
+/* Rows of inline-edited fields */
+.st-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.92rem;
+}
+.st-table th {
+	text-align: left;
+	font-size: 0.72rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--muted);
+	font-weight: 600;
+	padding: 4px 6px 6px;
+	border-bottom: 1px solid var(--line);
+	white-space: nowrap;
+}
+.st-table td {
+	padding: 5px 3px;
+	border-bottom: 1px solid var(--line);
+	vertical-align: middle;
+}
+/* Controls in a cell are blocks, so every one is centred in its row the same way (an inline
+   control sits on a text line and can land a pixel or two off a neighbour that isn't). */
+.st-table td > input:not([type='checkbox']),
+.st-table td > select {
+	display: block;
+	width: 100%;
+}
+.st-table tr:last-child td {
+	border-bottom: 0;
+}
+.st-table input:not([type='checkbox']),
+.st-table select,
+.st-inline input:not([type='checkbox']),
+.st-inline select {
+	padding-left: 8px;
+	padding-right: 8px;
+	border-color: transparent;
+	background: transparent;
+}
+.st-table input:not([type='checkbox']):hover,
+.st-table select:hover,
+.st-inline input:not([type='checkbox']):hover,
+.st-inline select:hover {
+	border-color: var(--line);
+}
+.st-table input:not([type='checkbox']):focus,
+.st-table select:focus,
+.st-inline input:not([type='checkbox']):focus,
+.st-inline select:focus {
+	border-color: var(--accent);
+	background: var(--bg);
+	outline: none;
+}
+.st-num {
+	width: 4.2rem !important;
+}
+.st-center {
+	text-align: center;
+}
+.st-nowrap {
+	white-space: nowrap;
+}
+.st-scroll {
+	overflow-x: auto;
+}
+
+/* Small things */
+.st-badge {
+	display: inline-block;
+	font-size: 0.7rem;
+	line-height: 1.1rem;
+	padding: 0 7px;
+	border-radius: 999px;
+	border: 1px solid var(--line);
+	color: var(--muted);
+	white-space: nowrap;
+}
+.st-badge.good {
+	color: var(--good);
+	border-color: var(--good);
+}
+.st-badge.warn {
+	color: var(--warn);
+	border-color: var(--warn);
+}
+.st-x {
+	font: inherit;
+	border: 0;
+	background: none;
+	color: var(--muted);
+	cursor: pointer;
+	padding: 4px 8px;
+	border-radius: 6px;
+	font-size: 0.95rem;
+	line-height: 1;
+}
+.st-x:hover {
+	color: var(--bad);
+	background: var(--soft);
+}
+.st-move {
+	display: inline-flex;
+	flex-direction: column;
+}
+.st-move button {
+	font: inherit;
+	font-size: 0.62rem;
+	border: 0;
+	background: none;
+	color: var(--muted);
+	cursor: pointer;
+	padding: 0 4px;
+	line-height: 1.2;
+}
+.st-move button:disabled {
+	opacity: 0.3;
+	cursor: default;
+}
+
+/* Toggle chips (groups someone leads, members of a set) */
+.st-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+}
+.st-chip {
+	font: inherit;
+	font-size: 0.8rem;
+	padding: 3px 10px;
+	border-radius: 999px;
+	border: 1px solid var(--line);
+	background: var(--surface);
+	color: var(--muted);
+	cursor: pointer;
+	white-space: nowrap;
+}
+.st-chip[aria-pressed='true'] {
+	background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+	border-color: var(--accent);
+	color: var(--fg);
+	font-weight: 600;
+}
+
+/* Add forms */
+.st-add {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 10px;
+	align-items: end;
+}
+/* A checkbox next to the fields sits on the same line as them */
+.st-add > .st-check {
+	height: var(--st-h);
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	cursor: pointer;
+}
+.st-add .field {
+	flex: 1 1 10rem;
+}
+.st-add .field.narrow {
+	flex: 0 0 11rem;
+}
+
+.st-msg {
+	font-size: 0.88rem;
+	padding: 8px 12px;
+	border-radius: 8px;
+	background: var(--soft);
+}
+.st-msg.bad {
+	color: var(--bad);
+}
+.st-msg.warn {
+	border-left: 3px solid var(--warn);
+	border-radius: 0 8px 8px 0;
+}
+.st-msg ul {
+	margin: 6px 0 0;
+	padding-left: 18px;
+}
+
+.st-grid2 {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+	gap: 12px;
+	align-items: start;
+}
+.st-pair {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+}
+.st-pair input {
+	min-width: 0;
+	flex: 1 1 7.5rem;
+}
+.st-pair select {
+	flex: 1 1 7rem;
+	min-width: 0;
+}
+.st-checks {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 14px;
+}
+.st-checks label {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+	font-size: 0.92rem;
+}
+
+/* Label on the left, control on the right, lined up across rows */
+.st-labelled {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 8px 10px;
+	align-items: center;
+}
+.st-labelled > label {
+	font-size: 0.86rem;
+	color: var(--muted);
+}
+
+/* Phones: rows become cards */
+@media (max-width: 640px) {
+	.st-table.cards thead {
+		display: none;
+	}
+	.st-table.cards tr {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 2px 8px;
+		padding: 8px 0;
+		border-bottom: 1px solid var(--line);
+	}
+	.st-table.cards td {
+		border: 0;
+		padding: 2px 0;
+	}
+	.st-table.cards td.wide {
+		grid-column: 1 / -1;
+	}
+}

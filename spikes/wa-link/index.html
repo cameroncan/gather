@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<title>Gather Link Test</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one narrow column of test cards (phone-first), results matrix at the end. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --fg: #16202b;
+  --muted: #5a6776;
+  --line: #dce2e9;
+  --accent: #2b55c9;
+  --accent-fg: #ffffff;
+  --chip: #edf1f6;
+  --pass: #1d7a4b;
+  --cut: #9a5b00;
+  --fail: #b3261e;
+  --font-ui: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e141a; --surface: #161f29; --fg: #e5ecf3; --muted: #93a1b0; --line: #283442;
+    --accent: #86a2ff; --accent-fg: #0b1020; --chip: #1d2834;
+    --pass: #5ccb90; --cut: #f0a93c; --fail: #ff7f75;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e141a; --surface: #161f29; --fg: #e5ecf3; --muted: #93a1b0; --line: #283442;
+  --accent: #86a2ff; --accent-fg: #0b1020; --chip: #1d2834;
+  --pass: #5ccb90; --cut: #f0a93c; --fail: #ff7f75;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-ui);
+  font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.15rem; font-weight: 600; }
+h3 { font-size: 1.02rem; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.intro { display: grid; gap: 8px; }
+.lede { color: var(--muted); max-width: 62ch; }
+
+.steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; }
+.steps li::before {
+  counter-increment: s; content: counter(s);
+  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--chip); color: var(--fg); font-size: 0.8rem; font-weight: 600;
+}
+.warn { border-left: 3px solid var(--cut); padding: 8px 12px; background: var(--surface); border-radius: 0 6px 6px 0; }
+
+.device { display: grid; gap: 8px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button {
+  font: inherit; font-size: 0.9rem; padding: 8px 12px; border-radius: 999px; cursor: pointer;
+  background: var(--chip); color: var(--fg); border: 1px solid transparent;
+}
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+.sync { font-size: 0.85rem; color: var(--muted); }
+
+.cards { display: grid; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.card-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; }
+.meta { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.why { color: var(--muted); font-size: 0.92rem; }
+details summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; }
+pre {
+  margin: 8px 0 0; padding: 12px; border-radius: 8px; background: var(--chip);
+  font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.45;
+  white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; overflow: auto;
+}
+.methods { display: grid; gap: 8px; }
+.method { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; padding-top: 8px; border-top: 1px solid var(--line); }
+.mlabel { font-weight: 500; font-size: 0.92rem; }
+.mhint { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 400; }
+.go {
+  font: inherit; font-size: 0.88rem; font-weight: 600; text-decoration: none; cursor: pointer;
+  background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 6px; padding: 8px 14px; white-space: nowrap;
+}
+.chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button {
+  font: inherit; font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  background: transparent; color: var(--muted); border: 1px solid var(--line);
+}
+.chips button[data-r="pass"][aria-pressed="true"] { background: var(--pass); border-color: var(--pass); color: var(--surface); }
+.chips button[data-r="cut"][aria-pressed="true"] { background: var(--cut); border-color: var(--cut); color: var(--surface); }
+.chips button[data-r="fail"][aria-pressed="true"] { background: var(--fail); border-color: var(--fail); color: var(--surface); }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.summary { display: grid; gap: 12px; }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.82rem; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.marks { display: flex; flex-wrap: wrap; gap: 4px; }
+.mark { font-family: var(--font-mono); font-size: 0.72rem; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.mark.pass { color: var(--pass); border-color: var(--pass); }
+.mark.cut { color: var(--cut); border-color: var(--cut); }
+.mark.fail { color: var(--fail); border-color: var(--fail); }
+.secondary {
+  justify-self: start; font: inherit; font-size: 0.88rem; cursor: pointer;
+  background: var(--chip); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px;
+}
+.toast { font-size: 0.85rem; color: var(--pass); min-height: 1.3em; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<main class="wrap">
+  <header class="intro">
+    <p class="eyebrow">Gather · Phase 0</p>
+    <h1>WhatsApp link test</h1>
+    <p class="lede">Checks whether a full, sectioned announcement survives being passed to WhatsApp through a link. Run it on each kind of device the announcers use.</p>
+  </header>
+
+  <ol class="steps">
+    <li><span>Pick the device you're on below.</span></li>
+    <li><span>For each message, tap a send method. In WhatsApp, send it to <b>Message yourself</b> or a private test group.</span></li>
+    <li><span>Check that the <b>🔚 END OF TEST</b> line arrived, and that bold text and line breaks look right. Then mark the result.</span></li>
+  </ol>
+  <p class="warn">Don't send these to a real Announcements group. The names and places are made up.</p>
+
+  <section class="device" aria-labelledby="devh">
+    <h2 id="devh">This device</h2>
+    <div class="seg" id="devices" role="group" aria-label="Device"></div>
+    <p class="sync" id="sync">Loading saved results…</p>
+  </section>
+
+  <section class="cards" id="cards" aria-label="Test messages"></section>
+
+  <section class="summary" aria-labelledby="sumh">
+    <h2 id="sumh">Results so far</h2>
+    <div class="tablewrap"><table id="matrix"></table></div>
+    <button class="secondary" id="copySummary" type="button">Copy results summary</button>
+    <p class="toast" id="toast" aria-live="polite"></p>
+  </section>
+  <textarea id="clip" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;top:0;opacity:0"></textarea>
+</main>
+
+<script>
+(() => {
+  // ---------- Sample messages (fictional names and places) ----------
+  const youthHeader = "📅 *YOUTH · Week of Nov 30*\nFind your group below 👇";
+  const youthAll = "*━━ ALL YOUTH ━━*\n⭐ *Sat Dec 5, 10:00–12:00* – Christmas service project\n    📍 Church parking lot";
+  const youthGroups = [
+    "*━━ YOUNG WOMEN ━━*\n🏀 *Wed Dec 2, 7:00–8:30* – Christmas ornament crafts\n    📍 Smith home, 1214 Oak Hollow Dr · 👤 Ava M., Mia R.\n📖 *Sun Dec 6, 11:35* – \"Prophets point us to Christ\" · Emma L. / Sister Brown\n🙋 Greeting: Ava M., Mia R.",
+    "*━━ DEACONS ━━*\n🏀 *Wed Dec 2, 7:00–8:30* – Food bank service _(with Teachers)_\n    📍 Food bank, 400 Main St · 👤 Ethan B., Liam K.\n📖 *Sun Dec 6, 11:35* – \"Ministering like the Savior\" · Owen P. / Bro. Smith\n🍞 Passing: Ethan B., Liam K., Owen P., Ben H.",
+    "*━━ TEACHERS ━━*\n🏀 *Wed Dec 2, 7:00–8:30* – Food bank service _(with Deacons)_\n    📍 Food bank, 400 Main St · 👤 Ethan B., Liam K.\n📖 *Sun Dec 6, 11:35* – \"Keeping the Sabbath day holy\" · _details coming_\n🍞 Bread: Jacob T.",
+    "*━━ PRIESTS ━━*\n🏀 *Wed Dec 2, 6:30* – Temple baptisms (leave from church)\n    📍 Temple · 👤 Noah S.\n📖 *Sun Dec 6, 11:35* – \"Preparing for the temple\" · Caleb W. / Bro. Jones\n🍞 Blessing: Noah S., Caleb W."
+  ];
+  const youthFooter = "📆 Full schedules & calendar: https://gather.example/y/k3x9";
+
+  function youthDigest(copies) {
+    const sections = [];
+    for (let c = 1; c <= copies; c++) {
+      for (const g of youthGroups) {
+        sections.push(c === 1 ? g : g.replace(/━━ (.+?) ━━/, "━━ $1 (COPY " + c + ") ━━"));
+      }
+    }
+    return [youthHeader, youthAll, ...sections, youthFooter].join("\n\n");
+  }
+
+  const lessonUrl = (n) => "https://www.churchofjesuschrist.org/study/manual/come-follow-me-for-home-and-church-old-testament-2026/" + n + "?lang=eng";
+  const youthSaturday = [
+    "⏰ *YOUTH · Tomorrow (Sun Dec 6 · Fast Sunday)*",
+    "*━━ YOUNG WOMEN ━━*\n📖 11:35 – \"Prophets point us to Christ\" · Emma L. / Sister Brown\n    " + lessonUrl(49) + "\n🙋 Greeting: Ava M., Mia R.",
+    "*━━ DEACONS ━━*\n📖 11:35 – \"Ministering like the Savior\" · Owen P. / Bro. Smith\n    " + lessonUrl(50) + "\n🍞 Passing: Ethan B., Liam K., Owen P., Ben H.",
+    "*━━ TEACHERS ━━*\n📖 11:35 – \"Keeping the Sabbath day holy\" · Jacob T. / Bro. Allen\n    " + lessonUrl(51) + "\n🍞 Bread: Jacob T.",
+    "*━━ PRIESTS ━━*\n📖 11:35 – \"Preparing for the temple\" · Caleb W. / Bro. Jones\n    " + lessonUrl(52) + "\n🍞 Blessing: Noah S., Caleb W."
+  ].join("\n\n");
+
+  const primaryDigest = [
+    "📅 *PRIMARY · Week of Nov 30*\nFind your group below 👇",
+    "*━━ YOUNGER GIRLS ━━*\n🎨 *Wed Dec 2, 7:00–8:30* – Christmas cards for the care home\n    📍 Church, Primary room · 👤 Sister Lee",
+    "*━━ OLDER GIRLS ━━*\n🎨 *Wed Dec 2, 7:00–8:30* – Cookie decorating\n    📍 Church kitchen · 👤 Sister Patel, Lily H.",
+    "*━━ YOUNGER BOYS ━━*\n🏃 *Wed Dec 2, 7:00–8:30* – Games night\n    📍 Church gym · 👤 Bro. Garcia",
+    "*━━ OLDER BOYS ━━*\n🔧 *Wed Dec 2, 7:00–8:30* – Build birdhouses\n    📍 Church, Room 4 · 👤 Bro. Kim, Henry D.",
+    "📆 Full schedules & calendar: https://gather.example/p/m2q7"
+  ].join("\n\n");
+
+  const stripEmoji = (s) => s.replace(/\p{Extended_Pictographic}️? ?/gu, "");
+
+  const MESSAGES = [
+    { id: "youth-digest", title: "Youth weekly digest", why: "The real format at the expected size.", body: youthDigest(1) },
+    { id: "youth-sat", title: "Youth Saturday reminder", why: "Four long lesson links plus sacrament assignments.", body: youthSaturday },
+    { id: "primary-digest", title: "Primary weekly digest", why: "Shorter; no Sunday section.", body: primaryDigest },
+    { id: "youth-plain", title: "Youth digest without emoji", why: "Shows how much emoji add to the link length.", body: stripEmoji(youthDigest(1)) },
+    { id: "stress-2x", title: "Stress test: 2× youth digest", why: "Room to grow, e.g. if Young Women splits.", body: youthDigest(2) },
+    { id: "stress-4x", title: "Stress test: 4× youth digest", why: "Looking for where links start failing.", body: youthDigest(4) },
+    { id: "stress-8x", title: "Stress test: 8× youth digest", why: "Well past anything real. Expect this one to break somewhere.", body: youthDigest(8) }
+  ].map((m) => {
+    const n = [...m.body].length;
+    const text = m.body + "\n\n🔚 END OF TEST · " + m.id + " · " + n + " chars";
+    return { ...m, text, chars: [...text].length };
+  });
+
+  const DEVICES = [
+    { id: "iphone", label: "iPhone" },
+    { id: "android", label: "Android" },
+    { id: "desktop-app", label: "Computer · WhatsApp app" },
+    { id: "desktop-web", label: "Computer · WhatsApp Web" }
+  ];
+
+  const canShare = typeof navigator.share === "function";
+  const METHODS = [
+    { id: "wa", label: "wa.me link", hint: "The planned approach", kind: "link", url: (t) => "https://wa.me/?text=" + encodeURIComponent(t) },
+    { id: "api", label: "api.whatsapp.com link", hint: "Alternate web address", kind: "link", url: (t) => "https://api.whatsapp.com/send?text=" + encodeURIComponent(t) },
+    { id: "app", label: "whatsapp:// app link", hint: "Opens the app directly; may do nothing inside claude.ai", kind: "link", url: (t) => "whatsapp://send?text=" + encodeURIComponent(t) },
+    ...(canShare ? [{ id: "share", label: "Share sheet", hint: "Phone's built-in share menu", kind: "share" }] : []),
+    { id: "copy", label: "Copy text", hint: "Then paste into WhatsApp yourself", kind: "copy" }
+  ];
+  const ALL_METHOD_IDS = ["wa", "api", "app", "share", "copy"];
+  const METHOD_SHORT = { wa: "wa.me", api: "api", app: "app", share: "share", copy: "copy" };
+  const RESULT_LABEL = { pass: "Arrived intact", cut: "Cut off or garbled", fail: "Didn't work" };
+  const RESULT_MARK = { pass: "✓", cut: "✂", fail: "✗" };
+
+  // ---------- Local storage helpers (per-device conveniences) ----------
+  const ls = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+  };
+
+  // ---------- State ----------
+  let device = ls.get("gather-linktest-device") || guessDevice();
+  const results = new Map(); // key -> {device, message, method, result}
+  let db = null;
+
+  function guessDevice() {
+    const ua = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod/i.test(ua)) return "iphone";
+    if (/Android/i.test(ua)) return "android";
+    return "desktop-app";
+  }
+  const keyOf = (d, m, meth) => d + "--" + m + "--" + meth;
+
+  // ---------- Render static parts ----------
+  const devWrap = document.getElementById("devices");
+  for (const d of DEVICES) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = d.label; b.dataset.device = d.id;
+    b.addEventListener("click", () => { device = d.id; ls.set("gather-linktest-device", d.id); paint(); });
+    devWrap.appendChild(b);
+  }
+
+  const cards = document.getElementById("cards");
+  const fmt = (n) => n.toLocaleString("en-US");
+  for (const m of MESSAGES) {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const head = document.createElement("div"); head.className = "card-head";
+    const h = document.createElement("h3"); h.textContent = m.title;
+    const meta = document.createElement("p"); meta.className = "meta";
+    meta.textContent = fmt(m.chars) + " chars · link " + fmt(METHODS[0].url(m.text).length);
+    head.append(h, meta);
+
+    const why = document.createElement("p"); why.className = "why"; why.textContent = m.why;
+
+    const det = document.createElement("details");
+    const sum = document.createElement("summary"); sum.textContent = "Preview message";
+    const pre = document.createElement("pre"); pre.textContent = m.text;
+    det.append(sum, pre);
+
+    const methods = document.createElement("div"); methods.className = "methods";
+    for (const meth of METHODS) {
+      const row = document.createElement("div"); row.className = "method";
+      const lab = document.createElement("span"); lab.className = "mlabel"; lab.textContent = meth.label;
+      const hint = document.createElement("span"); hint.className = "mhint"; hint.textContent = meth.hint;
+      lab.appendChild(hint);
+
+      let go;
+      if (meth.kind === "link") {
+        go = document.createElement("a");
+        go.href = meth.url(m.text); go.target = "_blank"; go.rel = "noopener"; go.textContent = "Open";
+      } else {
+        go = document.createElement("button"); go.type = "button";
+        go.textContent = meth.kind === "copy" ? "Copy" : "Share";
+        go.addEventListener("click", () => meth.kind === "copy" ? copyText(m.text, "Copied. Now paste it into WhatsApp.") : shareText(m.text));
+      }
+      go.className = "go";
+
+      const chips = document.createElement("div"); chips.className = "chips";
+      for (const r of ["pass", "cut", "fail"]) {
+        const c = document.createElement("button");
+        c.type = "button"; c.dataset.r = r; c.dataset.key = m.id + "|" + meth.id;
+        c.textContent = RESULT_LABEL[r]; c.setAttribute("aria-pressed", "false");
+        c.addEventListener("click", () => record(m.id, meth.id, r));
+        chips.appendChild(c);
+      }
+      row.append(lab, go, chips);
+      methods.appendChild(row);
+    }
+    card.append(head, why, det, methods);
+    cards.appendChild(card);
+  }
+
+  // ---------- Actions ----------
+  const toast = document.getElementById("toast");
+  function say(msg) { toast.textContent = msg; clearTimeout(say.t); say.t = setTimeout(() => { toast.textContent = ""; }, 4000); }
+
+  async function copyText(text, okMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      say(okMsg);
+    } catch {
+      const ta = document.getElementById("clip");
+      ta.value = text; ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch {}
+      say(ok ? okMsg : "Couldn't copy automatically. Open the preview and copy the text by hand.");
+    }
+  }
+  async function shareText(text) {
+    try { await navigator.share({ text }); } catch (e) { if (e && e.name !== "AbortError") say("The share menu isn't available here."); }
+  }
+
+  async function record(msgId, methId, r) {
+    const key = keyOf(device, msgId, methId);
+    const current = results.get(key);
+    const clearing = current && current.result === r;
+    if (clearing) results.delete(key);
+    else results.set(key, { device, message: msgId, method: methId, result: r });
+    paint();
+    if (db) {
+      try {
+        const ref = db.collection("results").doc(key);
+        if (clearing) await ref.delete();
+        else await ref.set({ device, message: msgId, method: methId, result: r, at: new Date().toISOString() });
+      } catch (e) {
+        say("Couldn't save that result (" + (e && e.code ? e.code : "error") + "). It's kept on this page for now.");
+      }
+    } else {
+      saveLocal();
+    }
+  }
+
+  function saveLocal() { ls.set("gather-linktest-results", JSON.stringify([...results.values()])); }
+  function loadLocal() {
+    try {
+      const arr = JSON.parse(ls.get("gather-linktest-results") || "[]");
+      for (const r of arr) if (r && r.device && r.message && r.method) results.set(keyOf(r.device, r.message, r.method), r);
+    } catch {}
+  }
+
+  // ---------- Paint dynamic parts ----------
+  const matrix = document.getElementById("matrix");
+  function paint() {
+    for (const b of devWrap.children) b.setAttribute("aria-pressed", String(b.dataset.device === device));
+    for (const c of cards.querySelectorAll(".chips button")) {
+      const [msgId, methId] = c.dataset.key.split("|");
+      const r = results.get(keyOf(device, msgId, methId));
+      c.setAttribute("aria-pressed", String(!!r && r.result === c.dataset.r));
+    }
+    // matrix
+    matrix.textContent = "";
+    const thead = document.createElement("thead"); const hr = document.createElement("tr");
+    const th0 = document.createElement("th"); th0.textContent = "Message"; hr.appendChild(th0);
+    for (const d of DEVICES) { const th = document.createElement("th"); th.textContent = d.label; hr.appendChild(th); }
+    thead.appendChild(hr); matrix.appendChild(thead);
+    const tbody = document.createElement("tbody");
+    for (const m of MESSAGES) {
+      const tr = document.createElement("tr");
+      const td0 = document.createElement("td"); td0.textContent = m.title; tr.appendChild(td0);
+      for (const d of DEVICES) {
+        const td = document.createElement("td"); const marks = document.createElement("div"); marks.className = "marks";
+        for (const methId of ALL_METHOD_IDS) {
+          const r = results.get(keyOf(d.id, m.id, methId));
+          if (!r || !RESULT_MARK[r.result]) continue;
+          const s = document.createElement("span"); s.className = "mark " + r.result;
+          s.textContent = METHOD_SHORT[methId] + " " + RESULT_MARK[r.result];
+          s.title = RESULT_LABEL[r.result];
+          marks.appendChild(s);
+        }
+        if (!marks.children.length) { const s = document.createElement("span"); s.className = "mark"; s.textContent = "–"; marks.appendChild(s); }
+        td.appendChild(marks); tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    matrix.appendChild(tbody);
+  }
+
+  document.getElementById("copySummary").addEventListener("click", () => {
+    const lines = ["Gather WhatsApp link test results"];
+    for (const d of DEVICES) {
+      const rows = MESSAGES.flatMap((m) => ALL_METHOD_IDS.map((meth) => {
+        const r = results.get(keyOf(d.id, m.id, meth));
+        return r && RESULT_LABEL[r.result] ? "  " + m.title + " · " + METHOD_SHORT[meth] + ": " + RESULT_LABEL[r.result] : null;
+      })).filter(Boolean);
+      if (rows.length) lines.push("", d.label, ...rows);
+    }
+    copyText(lines.join("\n"), "Results copied.");
+  });
+
+  // ---------- Storage: shared db when available, else this browser ----------
+  const sync = document.getElementById("sync");
+  paint();
+  (async () => {
+    if (!window.claude || typeof window.claude.use !== "function") {
+      loadLocal(); paint(); sync.textContent = "Results are saved in this browser only."; return;
+    }
+    try { db = await window.claude.use("db"); } catch { db = null; }
+    if (!db) { loadLocal(); paint(); sync.textContent = "Results are saved in this browser only."; return; }
+    sync.textContent = "Loading saved results…";
+    const timer = setTimeout(() => { sync.textContent = "Saved results can't be reached yet. New results will save when the connection returns."; }, 10000);
+    db.collection("results").onSnapshot((snap) => {
+      if (!snap.metadata.fromCache) clearTimeout(timer);
+      results.clear();
+      for (const doc of snap.docs) {
+        const r = doc.data();
+        if (r && typeof r.device === "string" && typeof r.message === "string" && typeof r.method === "string") results.set(doc.id, r);
+      }
+      sync.textContent = "Results sync across every device where you open this page.";
+      paint();
+    }, () => {
+      clearTimeout(timer);
+      db = null; loadLocal(); paint();
+      sync.textContent = "Shared results aren't available. Results are saved in this browser only.";
+    });
+  })();
+})();
+</script>
+
+</body>
+</html>

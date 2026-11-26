@@ -1,0 +1,122 @@
+# Gather: Runbook
+
+Run SQL snippets in Supabase → **SQL Editor** (as the project owner).
+
+## Project paused (free plan)
+Supabase pauses free projects after about 7 days of low database activity and emails a warning
+first. To restore: Supabase dashboard → the project → **Restore project**. Data is kept. If it
+keeps happening, check the nightly job is running (below).
+
+## Is the nightly job running?
+```sql
+select start_time, status, return_message
+  from cron.job_run_details order by start_time desc limit 5;
+```
+
+## Fill in the calendar now
+```sql
+select public.generate_gatherings(public.local_today(), public.local_today() + 90);
+```
+
+## Add a leader (until the admin screens exist)
+```sql
+insert into public.people (name, email) values ('Sister Example', 'example@email.com');
+insert into public.group_leaders (person_id, group_id)
+select p.id, g.id from public.people p, public.groups g
+ where p.email = 'example@email.com' and g.name = 'Young Women';
+```
+They can then sign in with that email.
+
+## Make someone an admin / announcer
+```sql
+update public.people set is_admin = true where email = 'example@email.com';
+
+insert into public.announcers (community_id, priority, person_id)   -- 1 = primary, 2 = backup
+select c.id, 1, p.id from public.communities c, public.people p
+ where c.slug = 'youth' and p.email = 'example@email.com';
+```
+At least one admin must always remain; the database refuses to remove the last one.
+
+## Add a blackout date
+```sql
+insert into public.blackouts (date, community_id, applies_to, reason)
+values ('2027-04-04', null, 'all', 'General Conference');   -- null community = whole ward
+```
+Untouched default slots on that date are removed. Anything a leader already planned stays.
+
+## Handing Gather to someone else
+1. **Supabase:** add them as an Owner (Organization → Team).
+2. **Cloudflare:** add them as a member (Manage Account → Members).
+3. **Resend:** add them to the team.
+4. **GitHub:** transfer the repository, or add them as an admin.
+5. **Gather:** make them an admin in the app, then remove yourself if you're leaving.
+
+## Youth Sunday lessons
+
+Youth Sunday lessons come from the For the Strength of Youth guide ("FSY Sunday Lessons" in Gospel
+Library). The Church publishes them a month or two ahead. **They load automatically every Monday**:
+the `gather-lessons` cron job calls the `import-lessons` Edge Function, which reads the public lesson
+pages, stores them in `lesson_catalog` and fills every empty lesson slot. The nightly job also fills
+slots created later (e.g. when the calendar is extended).
+
+How lessons land on dates (`supabase/functions/import-lessons/fsy.js`): 1st Sunday = Fast Sunday
+lesson (titled with the month's chapter), 2nd and 3rd Sundays = the next two lessons, 4th Sunday =
+the Young Women or Aaronic Priesthood lesson (by each group's `lesson_audience`). A 5th Sunday is left
+for leaders. General Conference (first Sunday of April and October) gets no lesson, so that month's
+Fast Sunday lesson isn't placed. Leaders can change any lesson; a lesson a leader has changed is
+never overwritten. An untouched default follows the catalog if a lesson moves.
+
+**Check it ran:** Supabase → Edge Functions → import-lessons → Logs (one line per month, then
+"N lessons"), or in SQL Editor:
+
+```sql
+select status_code, content from net._http_response order by created desc limit 3;
+select sunday, audience, title from lesson_catalog order by sunday desc limit 5;
+```
+
+A failed run changes nothing (e.g. the Church site was down or changed its page layout); the next
+Monday tries again. **To load right away** (a new month just appeared, or the function is failing):
+
+```sh
+. "$HOME/.nvm/nvm.sh" && nvm use
+node scripts/import-fsy-lessons.mjs | psql "$DATABASE_URL"
+# local: DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
+# production: the connection string from Supabase → Project Settings → Database
+```
+
+or in SQL Editor: `select public.request_lesson_import();`
+
+## Announcements
+
+Each community's announcer (and backup) is set in **Settings → People → Announcers**.
+
+- **Weekly announcement:** every week on the community's digest day and time (default Sunday
+  3:00 pm), covering the next seven days. Every group appears; a group with nothing on says so
+  ("No activity this week" for Primary).
+- **Reminder:** the morning before any day the community has something on (default 8:00 am), with
+  lesson links and Sunday assignments. None on the weekly announcement's own day.
+- **Update:** a leader asks for one on the Announcements page after a last-minute change.
+
+The announcer gets an email, opens the link, checks the message and taps **Send in WhatsApp**. If
+it hasn't gone out 90 minutes later (3 hours for the weekly one), the backup gets an email too.
+Announcements whose dates pass unsent show as "Not sent". The Announcements page lists them all.
+
+**Phone notifications:** announcers (and admins) can also turn on notifications on the
+Announcements page, per device. Each notification goes out as an email and a push to every device
+they turned on. On an **iPhone**, Gather has to be added to the Home Screen first (Safari → Share →
+Add to Home Screen), then opened from there; iOS doesn't allow notifications for web pages in
+Safari itself. **Send a test** on the Announcements page checks a device. A device that stops
+accepting pushes (the app was removed, the browser was reset) is forgotten automatically.
+
+**Check emails are going out** (SQL Editor):
+
+```sql
+select id, subject, channels, created_at, sent_at, attempts, last_error from notifications order by id desc limit 10;
+select device, created_at, last_used_at from push_subscriptions;   -- phones with notifications on
+select status_code, content from net._http_response order by created desc limit 3;
+```
+
+An email that fails is retried every 5 minutes, up to 5 times. Send any waiting now with
+`select public.request_notification_send();`.
+
+**An announcement was marked sent by mistake:** open it and tap "I didn't actually send it".

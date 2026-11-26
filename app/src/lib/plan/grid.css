@@ -1,0 +1,455 @@
+/* Shared styles for the planning grids (global, prefixed pg-). */
+
+/* The grid is the only thing that scrolls; its header row and date column stay put. */
+.pg-scroll {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: auto;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 12px;
+}
+.pg-table {
+	border-collapse: separate;
+	border-spacing: 0;
+	width: 100%;
+	font-size: 0.9rem;
+}
+.pg-table th {
+	position: sticky;
+	top: 0;
+	z-index: 4;
+	text-align: left;
+	font-size: 0.72rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--muted);
+	font-weight: 600;
+	padding: 8px 6px;
+	border-bottom: 1px solid var(--line);
+	white-space: nowrap;
+	background: var(--surface);
+}
+.pg-table td {
+	padding: 4px 3px;
+	border-bottom: 1px solid var(--line);
+	vertical-align: middle;
+	background: var(--surface);
+}
+.pg-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+.pg-table .pg-date {
+	position: sticky;
+	left: 0;
+	z-index: 2;
+	padding: 6px 6px;
+	white-space: nowrap;
+}
+.pg-table thead .pg-date {
+	z-index: 6;
+}
+.pg-day {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+.pg-sub {
+	font-size: 0.7rem;
+	line-height: 1rem;
+	padding: 1px 0;
+	color: var(--muted);
+}
+.pg-datebox {
+	display: grid;
+	gap: 1px;
+}
+.pg-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3px;
+	align-items: center;
+	max-width: 9rem;
+	min-height: calc(1rem + 2px);
+	white-space: normal;
+}
+.pg-link {
+	font: inherit;
+	font-weight: 600;
+	border: 0;
+	background: none;
+	color: var(--accent);
+	padding: 0;
+	cursor: pointer;
+	text-align: left;
+}
+
+/* Cell inputs look like plain text until hovered or focused */
+.pg-table input:not([type='checkbox']),
+.pg-table select {
+	padding: 6px 7px;
+	border-radius: 6px;
+	border-color: transparent;
+	background: transparent;
+	min-width: 5rem;
+}
+.pg-table input:hover,
+.pg-table select:hover {
+	border-color: var(--line);
+}
+.pg-table input:focus,
+.pg-table select:focus {
+	border-color: var(--accent);
+	background: var(--bg);
+	outline: none;
+}
+.pg-table input.gap:not(:focus) {
+	border-bottom: 1px dashed var(--warn);
+}
+.pg-w-sm {
+	min-width: 7rem;
+}
+.pg-w-md {
+	min-width: 10rem;
+}
+
+/* Compact cells that open a dialog */
+.pg-cellbtn {
+	font: inherit;
+	font-size: 0.86rem;
+	border: 1px solid transparent;
+	background: none;
+	color: var(--fg);
+	padding: 6px 7px;
+	border-radius: 6px;
+	cursor: pointer;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+	text-align: left;
+}
+.pg-cellbtn:hover:not(:disabled) {
+	border-color: var(--line);
+}
+.pg-cellbtn:disabled {
+	cursor: default;
+}
+.pg-cellbtn.unusual {
+	color: var(--warn);
+	font-weight: 600;
+}
+.pg-notes {
+	max-width: 9rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.pg-notes.empty {
+	color: var(--muted);
+}
+.pg-titlecell {
+	position: relative;
+}
+.pg-icon {
+	font: inherit;
+	font-size: 1rem;
+	border: 0;
+	background: none;
+	color: var(--accent);
+	padding: 4px 6px;
+	border-radius: 6px;
+	cursor: pointer;
+	text-decoration: none;
+	line-height: 1;
+}
+.pg-icon:hover {
+	background: var(--soft);
+}
+.pg-icon:disabled {
+	color: var(--muted);
+	cursor: default;
+}
+.pg-linkcell {
+	white-space: nowrap;
+}
+.pg-where {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+.pg-lock {
+	font-size: 0.8rem;
+	cursor: help;
+}
+
+/* Swapping */
+.pg-handle {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+.pg-moves {
+	display: flex;
+	flex-direction: column;
+}
+.pg-grip {
+	cursor: grab;
+	color: var(--muted);
+	padding: 2px 3px;
+	user-select: none;
+	font-size: 1rem;
+	line-height: 1;
+}
+.pg-move {
+	font: inherit;
+	font-size: 0.66rem;
+	border: 0;
+	background: none;
+	color: var(--muted);
+	cursor: pointer;
+	padding: 1px 3px;
+}
+.pg-move:disabled {
+	opacity: 0.3;
+	cursor: default;
+}
+
+/* Row states (background only, so nothing changes size) */
+tr.pg-dragover td {
+	background: var(--soft);
+	box-shadow: inset 0 2px 0 var(--accent);
+}
+tr.pg-cancelled td:not(.pg-date):not(.pg-menu-cell) {
+	opacity: 0.45;
+}
+tr.pg-conflict td {
+	background: color-mix(in srgb, var(--warn) 12%, var(--surface));
+}
+tr.pg-failed td:first-child {
+	box-shadow: inset 3px 0 0 var(--bad);
+}
+tr.pg-flash td {
+	animation: pg-flash 2.4s ease-out;
+}
+@keyframes pg-flash {
+	from {
+		background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+	}
+}
+tr.pg-blackout td {
+	color: var(--muted);
+	font-size: 0.86rem;
+	padding: 8px;
+	background: var(--bg);
+}
+tr.pg-note td {
+	padding: 8px 10px;
+}
+.pg-note-body {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	font-size: 0.86rem;
+	position: sticky;
+	left: 10px;
+	max-width: min(100%, 90vw);
+}
+.pg-note-body.warn b {
+	color: var(--warn);
+}
+.pg-note-body select {
+	width: auto;
+	max-width: 18rem;
+	background: var(--surface) !important;
+	border-color: var(--line) !important;
+}
+.pg-tag {
+	display: inline-block;
+	font-size: 0.66rem;
+	line-height: 1rem;
+	padding: 0 6px;
+	border-radius: 999px;
+	border: 1px solid var(--line);
+	color: var(--muted);
+}
+.pg-tag.warn {
+	color: var(--warn);
+	border-color: var(--warn);
+}
+.pg-tag.bad {
+	color: var(--bad);
+	border-color: var(--bad);
+}
+
+/* Row menu */
+.pg-menu {
+	position: relative;
+}
+.pg-menu > summary {
+	list-style: none;
+	cursor: pointer;
+	padding: 4px 8px;
+	border-radius: 6px;
+	color: var(--muted);
+	font-size: 1.1rem;
+	line-height: 1;
+}
+.pg-menu > summary::-webkit-details-marker {
+	display: none;
+}
+.pg-menu[open] > summary {
+	background: var(--soft);
+}
+.pg-pop {
+	position: absolute;
+	right: 0;
+	top: calc(100% + 4px);
+	z-index: 30;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+	padding: 8px;
+	display: grid;
+	gap: 6px;
+	min-width: 15rem;
+}
+.pg-pop button.item {
+	font: inherit;
+	font-size: 0.9rem;
+	text-align: left;
+	border: 0;
+	background: none;
+	color: var(--fg);
+	padding: 6px 8px;
+	border-radius: 6px;
+	cursor: pointer;
+}
+.pg-pop .item:hover {
+	background: var(--soft);
+}
+.pg-pop .item.danger {
+	color: var(--bad);
+}
+.pg-pop .combine {
+	display: flex;
+	gap: 6px;
+}
+.pg-pop .combine select {
+	flex: 1;
+	min-width: 0;
+	background: var(--bg);
+	border-color: var(--line);
+}
+
+/* Around the grid */
+.pg-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	align-items: center;
+}
+.pg-help {
+	font-size: 0.8rem;
+	color: var(--muted);
+}
+.pg-banner {
+	font-size: 0.88rem;
+	padding: 6px 12px;
+	border-radius: 8px;
+	background: var(--soft);
+}
+.pg-banner.bad {
+	color: var(--bad);
+}
+.pg-foot {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	padding: 10px;
+	border-top: 1px solid var(--line);
+	position: sticky;
+	left: 0;
+}
+.pg-add {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	flex: 1 1 22rem;
+}
+.pg-add .grow {
+	flex: 1 1 12rem;
+}
+.pg-vh {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+/* Dialog for time, notes, place, link, date */
+.pg-dialog {
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	padding: 0;
+	width: min(28rem, calc(100vw - 32px));
+	background: var(--surface);
+	color: var(--fg);
+	box-shadow: 0 18px 48px rgb(0 0 0 / 0.25);
+}
+.pg-dialog::backdrop {
+	background: rgb(0 0 0 / 0.35);
+}
+.pg-dialog form {
+	display: grid;
+	gap: 14px;
+	padding: 18px;
+}
+.pg-dialog h2 {
+	font-size: 1.05rem;
+	user-select: none;
+	caret-color: transparent;
+}
+.pg-dialog:focus {
+	outline: none;
+}
+.pg-dialog h2 .muted {
+	font-weight: 400;
+	font-size: 0.9rem;
+}
+.pg-two {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+}
+.pg-warnbox {
+	border-left: 3px solid var(--warn);
+	background: var(--soft);
+	padding: 10px 12px;
+	border-radius: 0 8px 8px 0;
+	display: grid;
+	gap: 8px;
+	font-size: 0.9rem;
+}
+.pg-warnbox b {
+	color: var(--warn);
+}
+.pg-dlg-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+/* Phones: dragging doesn't work on touch, so keep just ▲▼; drop the help line */
+@media (pointer: coarse), (max-width: 600px) {
+	.pg-grip {
+		display: none;
+	}
+	.pg-help {
+		display: none;
+	}
+	.pg-table .pg-date {
+		padding: 6px 4px;
+	}
+}
