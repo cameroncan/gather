@@ -126,7 +126,7 @@
 		<form class="st-add" onsubmit={add}>
 			<div class="field narrow">
 				<label for="bo-date">Date</label>
-				<input id="bo-date" type="date" min={today} bind:value={draft.date} required />
+				<input id="bo-date" type="date" class:empty={!draft.date} min={today} bind:value={draft.date} required />
 			</div>
 			<div class="field">
 				<label for="bo-reason">Why</label>

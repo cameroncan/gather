@@ -246,6 +246,16 @@
 			font-size: 16px;
 		}
 	}
+	/* An empty date shows its mm/dd/yyyy in the placeholder grey, like other fields' examples */
+	:global(input[type='date'].empty::-webkit-datetime-edit) {
+		color: var(--muted);
+	}
+	/* iPhones and iPads collapse an empty date field to a sliver; keep it as tall as the others */
+	@supports (-webkit-touch-callout: none) {
+		:global(input[type='date']) {
+			min-height: calc(1.5em + 20px);
+		}
+	}
 	:global(textarea) {
 		resize: vertical;
 		min-height: 4.5em;

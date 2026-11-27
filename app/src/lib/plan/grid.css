@@ -368,17 +368,34 @@ tr.pg-note td {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
-	align-items: center;
+	align-items: flex-end;
 	padding: 10px;
 	border-top: 1px solid var(--line);
 	position: sticky;
 	left: 0;
 }
+/* New event: labelled Date and What, laid out like the forms in Settings */
 .pg-add {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
-	flex: 1 1 22rem;
+	gap: 8px 10px;
+	align-items: flex-end;
+	flex: 1 1 26rem;
+}
+.pg-add .field {
+	display: block; /* label above with a margin, not a grid gap: see settings.css on password managers */
+}
+.pg-add .field > label {
+	display: block;
+	margin-bottom: 4px;
+}
+/* Browsers draw a date field a little taller than a text field; same height for both */
+.pg-add input,
+.pg-add .btn {
+	height: calc(1.5em + 20px);
+}
+.pg-add-date {
+	flex: 0 0 11rem;
 }
 .pg-add .grow {
 	flex: 1 1 12rem;

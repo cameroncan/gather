@@ -859,8 +859,14 @@
 		<div class="pg-foot">
 			{#if kind === 'oneoff'}
 				<form class="pg-add" onsubmit={addEvent}>
-					<input type="date" aria-label="New event date" required min={from} bind:value={newDate} />
-					<input class="grow" maxlength="60" aria-label="New event" placeholder="New event, e.g. Christmas service project" bind:value={newTitle} />
+					<div class="field pg-add-date">
+						<label for="new-event-date">Event date</label>
+						<input id="new-event-date" type="date" class:empty={!newDate} required min={from} bind:value={newDate} />
+					</div>
+					<div class="field grow">
+						<label for="new-event-title">What</label>
+						<input id="new-event-title" maxlength="60" placeholder="Christmas service project" bind:value={newTitle} />
+					</div>
 					<button type="submit" class="btn primary" disabled={adding}>{adding ? 'Adding…' : 'Add event'}</button>
 				</form>
 			{/if}
