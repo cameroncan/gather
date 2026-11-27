@@ -257,8 +257,10 @@
       // If enabled, a user will be required to confirm any email change on both the old, and new email
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
-      // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      // If enabled, users need to confirm their email address before signing in. Keep it on (as in
+      // production): it's what stops a password sign-up through the API from claiming a leader's email.
+      // The confirmation email is Gather's sign-in email, so a first sign-in is still one email.
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
@@ -282,13 +284,19 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // The first sign-in ("confirmation", while confirming the address) and every later one
+      // ("magic_link") send the same email. Production: paste the same subject and file into
+      // Authentication → Emails → Templates → Confirm signup and Magic Link.
+      "template": {
+        "confirmation": {
+          "subject": "Your Gather sign-in link",
+          "content_path": "./supabase/templates/sign-in.html"
+        },
+        "magic_link": {
+          "subject": "Your Gather sign-in link",
+          "content_path": "./supabase/templates/sign-in.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

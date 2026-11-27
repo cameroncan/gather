@@ -46,6 +46,13 @@ domain you already own.
 4. **Authentication → URL Configuration:**
    - Site URL: `https://gather.<your-domain>`
    - Redirect URLs: `https://gather.<your-domain>/**`
+5. **Authentication → Sign In / Providers → Email:** leave **Confirm email** on. Without it, anyone
+   could sign up through the API with a leader's email and a password, skip proving it's theirs, and
+   be linked to that leader.
+6. **Authentication → Emails → Templates:** in both **Confirm signup** (a leader's first sign-in)
+   and **Magic Link** (every one after), set the subject to `Your Gather sign-in link` and paste
+   `supabase/templates/sign-in.html` as the body. The first sign-in is then the same one email and
+   one tap as every other.
 
 ### 2. Email (Resend)
 1. Create an account at resend.com, add the domain, and add the DNS records it shows (SPF/DKIM)
@@ -54,8 +61,7 @@ domain you already own.
 3. In Supabase, go to **Authentication → Emails → SMTP Settings** and enable custom SMTP:
    - Host `smtp.resend.com`, port `465`, user `resend`, password = the API key
    - Sender: `gather@<your-domain>`, name `Gather`
-4. **Authentication → Emails → Templates → Magic Link:** set the subject to "Your Gather sign-in
-   link".
+4. The sign-in email itself is set up under Supabase (section 1, step 6).
 
 ### 3. Code and hosting
 1. Create a **private** GitHub repository and push this repo to it.

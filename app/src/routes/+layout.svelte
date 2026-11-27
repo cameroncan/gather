@@ -11,10 +11,14 @@
 		void auth.start();
 	});
 
-	// Anyone not signed in goes to the sign-in page.
+	// Anyone not signed in goes to the sign-in page. Arriving from a sign-in link that didn't work
+	// (opened in another browser, or expired) says so there, instead of just asking again.
 	$effect(() => {
 		if (auth.ready && !auth.session && page.url.pathname !== '/login') {
-			void goto('/login', { replace: true });
+			const query = page.url.searchParams;
+			const hash = new URLSearchParams(location.hash.slice(1));
+			const why = query.get('error_code') || hash.get('error_code') ? 'expired' : query.has('code') ? 'elsewhere' : '';
+			void goto(why ? `/login?link=${why}` : '/login', { replace: true });
 		}
 	});
 </script>
