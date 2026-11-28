@@ -523,6 +523,44 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"public_links": {
+                  Row: {
+                    "community_id": string | null,"created_at": string,"created_by": string | null,"group_id": string | null,"id": string,"revoked_at": string | null,"token": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "community_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"group_id"?: string | null,"id"?: string,"revoked_at"?: string | null,"token": string
+                  }
+                  Update: {
+                    "community_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"group_id"?: string | null,"id"?: string,"revoked_at"?: string | null,"token"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "public_links_community_id_fkey"
+      columns: ["community_id"]
+isOneToOne: false
+      referencedRelation: "communities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "public_links_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "people"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "public_links_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "people_directory"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "public_links_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"push_subscriptions": {
                   Row: {
                     "auth": string,"created_at": string,"device": string | null,"endpoint": string,"id": string,"last_used_at": string | null,"p256dh": string,"person_id": string
@@ -715,11 +753,17 @@ isOneToOne: false
 "local_today":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"new_link_token":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "notify_announcement":
 { Args: { "p_announcement": string,"p_now"?: string }; Returns: undefined
                            },
 "plan_ahead":
 { Args: { "p_until": string }; Returns: number
+                           },
+"public_schedule":
+{ Args: { "p_from"?: string,"p_to"?: string,"p_token": string }; Returns: Json
                            },
 "push_result":
 { Args: { "p_endpoint": string,"p_gone": boolean }; Returns: undefined
@@ -732,6 +776,9 @@ isOneToOne: false
                            },
 "record_announcement_sent":
 { Args: { "p_data": Json,"p_id": string,"p_text": string,"p_via": string }; Returns: undefined
+                           },
+"renew_public_link":
+{ Args: { "p_community"?: string,"p_group"?: string }; Returns: string
                            },
 "request_lesson_import":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -770,6 +817,9 @@ isOneToOne: false
                            },
 "slot_is_planned":
 { Args: { "p_gathering": string }; Returns: boolean
+                           },
+"stop_public_link":
+{ Args: { "p_community"?: string,"p_group"?: string }; Returns: undefined
                            },
 "swap_assignments":
 { Args: { "p_a": string,"p_b": string,"p_group": string }; Returns: undefined

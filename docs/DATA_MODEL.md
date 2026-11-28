@@ -130,4 +130,5 @@ rule_override  id, gathering_id, rule (building_night_default), reason, person_i
 
 ```
 public_link  id, scope (community|group), target_id, token (random, unguessable), revoked_at?
+             -- built as public_links (community_id or group_id); read through public_schedule(token)
 ```

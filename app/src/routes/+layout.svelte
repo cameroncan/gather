@@ -22,10 +22,13 @@
 		}
 	});
 
+	// Parent pages (/p/<link>) are open to anyone holding the link and show no app around them.
+	const isPublic = $derived(page.url.pathname.startsWith('/p/'));
+
 	// Anyone not signed in goes to the sign-in page. Arriving from a sign-in link that didn't work
 	// (opened in another browser, or expired) says so there, instead of just asking again.
 	$effect(() => {
-		if (auth.ready && !auth.session && page.url.pathname !== '/login') {
+		if (auth.ready && !auth.session && page.url.pathname !== '/login' && !isPublic) {
 			const query = page.url.searchParams;
 			const hash = new URLSearchParams(location.hash.slice(1));
 			const why = query.get('error_code') || hash.get('error_code') ? 'expired' : query.has('code') ? 'elsewhere' : '';
@@ -39,6 +42,9 @@
 </svelte:head>
 
 <div class="shell">
+	{#if isPublic && !auth.person}
+		<header class="top"><span class="brand">Gather</span></header>
+	{:else}
 	<header class="top">
 		<a class="brand" href="/">Gather</a>
 		{#if auth.person}
@@ -58,6 +64,7 @@
 			</div>
 		{/if}
 	</header>
+	{/if}
 
 	<main>
 		{#if !auth.ready}

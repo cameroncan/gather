@@ -35,7 +35,7 @@ _Last updated 2026-11-24 (design phase)._
 | **Group leader** | Plan their own group(s): gatherings, people, assignments, gym holds |
 | **Announcer** (primary and backup, per community) | Receive notifications, preview and send announcements |
 
-One person can hold several roles. Sign-in is by email magic link; there are no passwords.
+One person can hold several roles. Sign-in is by a code sent by email; there are no passwords.
 
 ## 4. Components
 
@@ -202,7 +202,7 @@ or ❌ cancelled.
   several weeks.
 - **Per-group `.ics` feed**, so a parent who subscribes once sees every gathering and change in
   their calendar, independent of the WhatsApp message.
-- **Content:** names, place names and public-place addresses only. Private (home) addresses are
+- **Content:** names, place names, public-place addresses and notes. Private (home) addresses are
   never shown.
 - **Refresh caveat:** Google Calendar can take up to about a day to refresh subscribed feeds.
 
@@ -238,6 +238,8 @@ or ❌ cancelled.
 | 2026-11-25 | The Primary weekly announcement goes out every week, saying "No activity this week" in weeks without one |
 | 2026-11-25 | No day-before reminder on the weekly announcement's own day (the weekly one covers tomorrow) |
 | 2026-11-25 | Announcer emails go through an outbox table delivered by the `send-notifications` Edge Function over SMTP (Resend) |
+| 2026-11-27 | Sign-in by a 6-digit email code (works on any device); the email's button still works in the browser that asked |
+| 2026-11-27 | Parent links: admins make them (one live link per group and per community); leaders can see them. Pages and feeds show notes but never home addresses. The feed is a Cloudflare Pages Function calling `public_schedule()` with the public key |
 
 ## 12. Open questions
 

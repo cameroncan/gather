@@ -11,13 +11,15 @@
 	import GroupsTab from '#lib/settings/GroupsTab.svelte';
 	import CalendarTab from '#lib/settings/CalendarTab.svelte';
 	import YearTab from '#lib/settings/YearTab.svelte';
+	import LinksTab from '#lib/settings/LinksTab.svelte';
 
-	type Tab = 'people' | 'groups' | 'dates' | 'year';
+	type Tab = 'people' | 'groups' | 'dates' | 'year' | 'links';
 	const TABS: { id: Tab; label: string }[] = [
 		{ id: 'people', label: 'People' },
 		{ id: 'groups', label: 'Groups' },
 		{ id: 'dates', label: 'No-meeting dates' },
-		{ id: 'year', label: 'Program year' }
+		{ id: 'year', label: 'Program year' },
+		{ id: 'links', label: 'Parent links' }
 	];
 	const tab = $derived.by((): Tab => {
 		const t = page.url.searchParams.get('tab') as Tab | null;
@@ -78,6 +80,8 @@
 				<GroupsTab {communities} onChanged={refresh} />
 			{:else if tab === 'dates'}
 				<CalendarTab {communities} onChanged={refresh} />
+			{:else if tab === 'links'}
+				<LinksTab {communities} />
 			{:else}
 				<YearTab {communities} onChanged={refresh} />
 			{/if}

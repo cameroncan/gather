@@ -1,3 +1,4 @@
-# allow crawling everything by default
+# Gather is for signed-in leaders; parent pages are unlisted links.
 User-agent: *
-Disallow:
+Disallow: /p/
+Disallow: /cal/

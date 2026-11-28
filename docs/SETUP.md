@@ -71,7 +71,8 @@ domain you already own.
    - Build command: `npm run build`
    - Output directory: `build`
    - Environment variables: `NODE_VERSION=24`, `PUBLIC_SUPABASE_URL`,
-     `PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Supabase → Project Settings → API)
+     `PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Supabase → Project Settings → API). The calendar feed
+     (`app/functions/cal/`, run by Cloudflare next to the app) reads the same two variables.
 3. **Custom domains → Set up a domain** → `gather.<your-domain>`. If the domain's DNS isn't on
    Cloudflare, add the CNAME it shows at your DNS provider.
 

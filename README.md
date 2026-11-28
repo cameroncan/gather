@@ -25,7 +25,10 @@ Gather does two things:
   day-before reminders created on schedule; email and phone notifications to the announcer, then
   the backup; the send page (preview, gaps, Send in WhatsApp, copy, split long messages); updates
   after late changes (155 database tests, 8 message tests).
-- **Next:** Phase 3, parent-facing pages and calendar feeds.
+- **Phase 3 (parent pages and calendars):** built. An unlisted page and calendar feed per group
+  and per community (Settings → Parent links), showing names, times, places and lesson links but
+  never home addresses (174 database tests, 15 unit tests).
+- **Next:** Phase 4, lifecycle (reschedule preview, provisional years, name purge and merge).
 
 ## Repository
 
@@ -37,6 +40,8 @@ Gather does two things:
 | `supabase/functions/import-lessons/` | Weekly import of the youth Sunday lessons (For the Strength of Youth) |
 | `supabase/functions/send-notifications/` | Delivers announcer emails from the outbox |
 | `app/src/lib/announce/` | Builds the WhatsApp messages (`npm run test:unit`) |
+| `app/src/lib/public/` | Parent pages and the calendar feed format |
+| `app/functions/cal/` | Calendar feed (`/cal/<link>.ics`), a Cloudflare Pages Function |
 | `scripts/import-fsy-lessons.mjs` | Same import, run by hand |
 | `supabase/bootstrap.sql` | One-time production setup |
 | `app/` | SvelteKit static web app (Cloudflare Pages) |

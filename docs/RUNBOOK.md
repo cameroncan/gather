@@ -86,6 +86,20 @@ node scripts/import-fsy-lessons.mjs | psql "$DATABASE_URL"
 
 or in SQL Editor: `select public.request_lesson_import();`
 
+## Parent links
+
+**Settings → Parent links** gives each group, and each community as a whole, an unlisted page
+(`/p/<link>`) and a calendar feed (`/cal/<link>.ics`). Share them with parents, e.g. in the
+WhatsApp group description. No sign-in is needed, and the page offers "Add to your calendar".
+
+- They show dates, times, titles, place names, the addresses of shared places, names of who's in
+  charge or teaching, notes, Sunday assignments and lesson links. Never home addresses, so keep
+  those (and anything else private, like gate codes) out of notes.
+- **New link** replaces a link (the old one stops working at once); **Turn off** stops it with no
+  replacement. Do this if a link ends up somewhere it shouldn't.
+- Calendars refresh on their own schedule: Apple within hours, Google up to about a day.
+- The feed is cached for 15 minutes.
+
 ## Announcements
 
 Each community's announcer (and backup) is set in **Settings → People → Announcers**.

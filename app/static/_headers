@@ -1,0 +1,8 @@
+# Cloudflare Pages response headers.
+# Parent pages and calendar feeds live at unlisted links: keep them out of search engines, and
+# don't hand the link to sites a parent clicks through to (maps, the lesson site).
+/p/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+/cal/*
+  X-Robots-Tag: noindex, nofollow
