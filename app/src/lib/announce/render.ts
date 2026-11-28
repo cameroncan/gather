@@ -82,18 +82,11 @@ function timeRange(it: Item): string {
 }
 
 // ------------------------------------------------------------------ lines
-const KIND_EMOJI = { activity: '🏀', lesson: '📖', oneoff: '⭐' } as const;
-const PRIMARY_ACTIVITY = '🎨';
+// One mark per kind of gathering, the same in every community, so parents can scan for it
+const KIND_EMOJI = { activity: '🎯', lesson: '📖', oneoff: '⭐' } as const;
 
-function roleEmoji(role: string): string {
-	const r = role.toLowerCase();
-	if (/pass|bless|bread|prepar|sacrament/.test(r)) return '🍞';
-	if (/greet|welcome|door/.test(r)) return '🙋';
-	if (/pray/.test(r)) return '🙏';
-	if (/talk|speak/.test(r)) return '🎤';
-	if (/music|chorister|pian|song/.test(r)) return '🎵';
-	return '📌';
-}
+/** Every Sunday assignment gets the same mark; the role name says what it is. */
+const ASSIGNMENT_EMOJI = '📋';
 
 function clip(text: string, limit: number): string {
 	const flat = text.replace(/\s+/g, ' ').trim();
@@ -110,18 +103,30 @@ function changeOf(it: Item, previous: Map<string, Item> | null, prevRange: [stri
 	const place = was.place !== it.place || was.address !== it.address;
 	return time && place ? 'both' : time ? 'time' : place ? 'place' : null;
 }
-const CHANGE_NOTE: Record<Exclude<Change, null>, string> = {
-	time: ' 🔄 _time changed_',
-	place: ' 🔄 _place changed_',
-	both: ' 🔄 _time & place changed_',
-	new: ' 🆕'
+// A change replaces the line's icon, so it stands out at the start of the line
+const CHANGE_MARK: Record<Exclude<Change, null>, { emoji: string; note: string }> = {
+	time: { emoji: '🔄', note: ' _time changed_' },
+	place: { emoji: '🔄', note: ' _place changed_' },
+	both: { emoji: '🔄', note: ' _time & place changed_' },
+	new: { emoji: '🆕', note: '' }
 };
+
+/** The usual place: it goes without saying, so messages only mention somewhere else. */
+const USUAL_PLACE = 'Church';
+
+function detailLine(it: Item, change: Change): string | null {
+	// A place that just changed is always spelled out, even back to the usual one
+	const placeChanged = change === 'place' || change === 'both';
+	const where = it.place && (it.place !== USUAL_PLACE || placeChanged) ? `📍 ${[it.place, it.address].filter(Boolean).join(', ')}` : '';
+	const who = it.people.length ? `${it.people.length > 1 ? '👥' : '👤'} ${it.people.join(', ')}` : '';
+	const detail = [where, who].filter(Boolean).join(' · ');
+	return detail ? `    ${detail}` : null;
+}
 
 type LineOpts = {
 	/** 'Wed' or 'Wed Dec 2'; empty in a one-day reminder */
 	when: string;
 	withLink: boolean;
-	primary: boolean;
 	alsoWith: string[];
 	change: Change;
 };
@@ -130,30 +135,20 @@ function itemLines(it: Item, o: LineOpts): string[] {
 	const time = timeRange(it);
 	const stamp = [o.when, it.kind === 'lesson' ? '' : time].filter(Boolean).join(' ');
 	const lead = stamp ? `*${stamp}* – ` : '';
-	const emoji = it.kind === 'activity' && o.primary ? PRIMARY_ACTIVITY : KIND_EMOJI[it.kind];
 	const what =
 		it.kind === 'lesson' ? (it.title ? `"${it.title}"` : '_lesson details coming_') : (it.title ?? '_details coming_');
 
 	if (it.status === 'cancelled') {
-		const name = it.title ?? (it.kind === 'lesson' ? 'Lesson' : 'Activity');
-		return [`❌ ${lead}${name} _cancelled_`];
+		const name = it.title ?? (it.kind === 'lesson' ? 'Lesson' : it.kind === 'oneoff' ? 'Event' : 'Activity');
+		return [`❌ ${lead}~${name}~ _cancelled_`];
 	}
 
 	const with_ = o.alsoWith.length ? ` _(with ${o.alsoWith.join(' & ')})_` : '';
-	const change = o.change ? CHANGE_NOTE[o.change] : '';
-	const lines: string[] = [];
-	if (it.kind === 'lesson') {
-		const who = it.people.length ? ` · ${it.people.join(', ')}` : '';
-		lines.push(`${emoji} ${lead}${what}${who}${with_}${change}`);
-		if (it.place && it.place !== 'Church') lines.push(`    📍 ${[it.place, it.address].filter(Boolean).join(', ')}`);
-		if (o.withLink && it.lesson_url) lines.push(`    ${it.lesson_url}`);
-	} else {
-		lines.push(`${emoji} ${lead}${what}${with_}${change}`);
-		const where = it.place ? `📍 ${[it.place, it.address].filter(Boolean).join(', ')}` : '';
-		const who = it.people.length ? `👤 ${it.people.join(', ')}` : '';
-		const detail = [where, who].filter(Boolean).join(' · ');
-		if (detail) lines.push(`    ${detail}`);
-	}
+	const mark = o.change ? CHANGE_MARK[o.change] : null;
+	const lines = [`${mark?.emoji ?? KIND_EMOJI[it.kind]} ${lead}${what}${with_}${mark?.note ?? ''}`];
+	const detail = detailLine(it, o.change);
+	if (detail) lines.push(detail);
+	if (it.kind === 'lesson' && o.withLink && it.lesson_url) lines.push(`    ${it.lesson_url}`);
 	if (it.notes?.trim()) lines.push(`    📝 _${clip(it.notes, NOTES_LIMIT)}_`);
 	return lines;
 }
@@ -222,7 +217,7 @@ export function buildMessage(type: AnnouncementType, data: MessageData, opts: Bu
 			const what = it.kind === 'lesson' ? 'lesson' : (it.title ?? (it.kind === 'oneoff' ? 'event' : 'activity'));
 			gaps.push({ group, date: it.date, text: `${dayName(it.date)} ${monthDay(it.date)} ${what}: needs ${missing.join(', ')}` });
 		}
-		return itemLines(it, { when: when(it.date), withLink: type !== 'digest', primary, alsoWith, change: changeOf(it, previous, prevRange) });
+		return itemLines(it, { when: when(it.date), withLink: type !== 'digest', alsoWith, change: changeOf(it, previous, prevRange) });
 	};
 
 	// Whole-community section: events every group shares, and no-meeting days
@@ -243,7 +238,7 @@ export function buildMessage(type: AnnouncementType, data: MessageData, opts: Bu
 		for (const d of dates) {
 			for (const it of mine.filter((i) => i.date === d)) lines.push(...lineFor(it, g.id));
 			for (const r of roles.filter((x) => x.date === d))
-				lines.push(`${roleEmoji(r.role)} ${r.role}${oneDay || type === 'digest' ? '' : ` (${dayName(d)})`}: ${r.names.join(', ')}`);
+				lines.push(`${ASSIGNMENT_EMOJI} ${r.role}${oneDay || type === 'digest' ? '' : ` (${dayName(d)})`}: ${r.names.join(', ')}`);
 		}
 		return { names: [g.name], lines };
 	});

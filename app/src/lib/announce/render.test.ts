@@ -40,11 +40,11 @@ test('weekly digest: sections in order, shared events, combined groups, empty gr
 	const heads = m.sections.map((s) => s.split('\n')[0]);
 	assert.deepEqual(heads, ['*━━ ALL YOUTH ━━*', '*━━ YOUNG WOMEN ━━*', '*━━ DEACONS ━━*', '*━━ TEACHERS ━━*', '*━━ PRIESTS ━━*']);
 	assert.match(m.sections[0], /⭐ \*Sat 10:00–12:00\* – Christmas service project/);
-	assert.match(m.sections[1], /🏀 \*Wed 7:00–8:30\* – Ornament crafts\n {4}📍 Smith home, 12 Oak St · 👤 Ava M\., Mia R\./);
+	assert.match(m.sections[1], /🎯 \*Wed 7:00–8:30\* – Ornament crafts\n {4}📍 Smith home, 12 Oak St · 👥 Ava M\., Mia R\./);
 	assert.match(m.sections[2], /Food bank service _\(with Teachers\)_/);
 	assert.match(m.sections[3], /Food bank service _\(with Deacons\)_/);
-	assert.match(m.sections[2], /📖 \*Sun\* – "Agency" · Owen P\./);
-	assert.match(m.sections[2], /🍞 Passing: Ethan B\., Liam K\./);
+	assert.match(m.sections[2], /📖 \*Sun\* – "Agency"\n {4}👤 Owen P\./);
+	assert.match(m.sections[2], /📋 Passing: Ethan B\., Liam K\./);
 	assert.ok(!m.text.includes('https://example.org/agency'), 'the digest leaves lesson links for the reminder');
 	assert.equal(m.sections[4], '*━━ PRIESTS ━━*\n_Nothing planned this week_');
 });
@@ -68,13 +68,13 @@ test('reminder: only groups with something that day, identical groups joined, li
 	assert.equal(m.header, '⏰ *YOUTH · Tomorrow (Wed Dec 2)*');
 	const heads = m.sections.map((s) => s.split('\n')[0]);
 	assert.deepEqual(heads, ['*━━ YOUNG WOMEN ━━*', '*━━ DEACONS & TEACHERS ━━*', '*━━ PRIESTS ━━*']);
-	assert.match(m.sections[1], /^\*━━ DEACONS & TEACHERS ━━\*\n🏀 \*7:00–8:30\* – Food bank service\n/);
-	assert.equal(m.sections[2], '*━━ PRIESTS ━━*\n❌ *7:00–8:30* – Temple baptisms _cancelled_');
+	assert.match(m.sections[1], /^\*━━ DEACONS & TEACHERS ━━\*\n🎯 \*7:00–8:30\* – Food bank service\n/);
+	assert.equal(m.sections[2], '*━━ PRIESTS ━━*\n❌ *7:00–8:30* – ~Temple baptisms~ _cancelled_');
 
 	const sun = youthWeek();
 	sun.from = sun.to = '2026-12-06';
 	sun.items = sun.items.filter((i) => i.date === '2026-12-06');
-	assert.match(buildMessage('reminder', sun).text, /"Agency" · Owen P\.\n {4}https:\/\/example\.org\/agency\n🍞 Passing/);
+	assert.match(buildMessage('reminder', sun).text, /"Agency"\n {4}👤 Owen P\.\n {4}https:\/\/example\.org\/agency\n📋 Passing/);
 });
 
 test('changes since the last message are marked', () => {
@@ -84,9 +84,9 @@ test('changes since the last message are marked', () => {
 	after.items[1] = { ...after.items[1], place: 'Church' };
 	after.items.push(item({ id: 'pri-new', date: '2026-12-02', groups: [PRI], title: 'Bowling' }));
 	const m = buildMessage('reminder', { ...after, from: '2026-12-02', to: '2026-12-02', items: after.items.filter((i) => i.date === '2026-12-02') }, { previous: before });
-	assert.match(m.text, /Ornament crafts 🔄 _time changed_/);
-	assert.match(m.text, /Food bank service 🔄 _place changed_/);
-	assert.match(m.text, /Bowling 🆕/);
+	assert.match(m.text, /🔄 \*6:30–8:30\* – Ornament crafts _time changed_/);
+	assert.match(m.text, /🔄 \*7:00–8:30\* – Food bank service _place changed_\n {4}📍 Church · 👤 Ethan B\./, 'a place that changed is shown, even the church');
+	assert.match(m.text, /🆕 \*7:00–8:30\* – Bowling$/);
 });
 
 test('an update shows only what changed, with the leader’s note', () => {
@@ -94,14 +94,14 @@ test('an update shows only what changed, with the leader’s note', () => {
 	const after = youthWeek();
 	after.items[0] = { ...after.items[0], status: 'cancelled' };
 	const m = buildMessage('update', after, { previous: before, note: 'Sorry for the short notice!' });
-	assert.equal(m.text, '🔔 *YOUTH · Update*\nSorry for the short notice!\n\n*━━ YOUNG WOMEN ━━*\n❌ *Wed Dec 2 7:00–8:30* – Ornament crafts _cancelled_');
+	assert.equal(m.text, '🔔 *YOUTH · Update*\nSorry for the short notice!\n\n*━━ YOUNG WOMEN ━━*\n❌ *Wed Dec 2 7:00–8:30* – ~Ornament crafts~ _cancelled_');
 });
 
 test('gaps list what leaders still need to fill in, once per gathering', () => {
 	const d = youthWeek();
 	d.items.push(item({ id: 'gap', date: '2026-12-02', groups: [PRI, TEA], place: null }));
 	const m = buildMessage('digest', d);
-	assert.match(m.text, /🏀 \*Wed 7:00–8:30\* – _details coming_/);
+	assert.match(m.text, /🎯 \*Wed 7:00–8:30\* – _details coming_/);
 	assert.deepEqual(m.gaps, [
 		{ group: 'All Youth', date: '2026-12-05', text: 'Sat Dec 5 Christmas service project: needs who’s in charge' },
 		{ group: 'Teachers & Priests', date: '2026-12-02', text: 'Wed Dec 2 activity: needs what, where, who’s in charge' }
@@ -128,4 +128,30 @@ test('a message too long for one link splits between group sections', () => {
 	});
 	const body = (p: string) => p.split('\n\n').slice(1);
 	assert.deepEqual(parts.flatMap(body), m.sections, 'every section appears once, whole');
+});
+
+test('Primary and Youth activities share one icon', () => {
+	const data: MessageData = {
+		community: { id: 'c-pri', name: 'Primary', has_sunday: false },
+		from: '2026-11-30',
+		to: '2026-12-06',
+		groups: [{ id: 'g-yg', name: 'Younger Girls' }],
+		items: [item({ id: 'yg-wed', date: '2026-12-02', groups: ['g-yg'], title: 'Bead bracelets' })],
+		assignments: [],
+		blackouts: []
+	};
+	assert.match(buildMessage('digest', data).text, /🎯 \*Wed 7:00–8:30\* – Bead bracelets/);
+});
+
+test('the church goes without saying; one person 👤, several 👥', () => {
+	const d = youthWeek();
+	d.items = [
+		item({ id: 'c1', date: '2026-12-02', groups: [YW], title: 'Chair soccer', place: 'Church', people: ['Jim'] }),
+		item({ id: 'c2', date: '2026-12-02', groups: [DEA], title: 'Skating', place: 'Rink', people: ['Jim', 'Bob'] }),
+		item({ id: 'c3', date: '2026-12-02', groups: [TEA], title: 'Games', place: 'Church' })
+	];
+	const m = buildMessage('digest', d);
+	assert.match(m.text, /Chair soccer\n {4}👤 Jim\n/);
+	assert.match(m.text, /Skating\n {4}📍 Rink · 👥 Jim, Bob\n/);
+	assert.match(m.text, /Games\n\n/, 'no empty detail line');
 });

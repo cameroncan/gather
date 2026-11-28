@@ -16,10 +16,25 @@
    Older Girls, Younger Boys, Older Boys.
 7. **Text is built at the moment Send is tapped**, so it is always current.
 8. **Places in the church building show no street address**; everyone knows where the church is.
-   Other shared places and typed-in homes show theirs.
-9. **Changes since the last message** are marked: 🔄 _time changed_ / _place changed_, ❌ cancelled,
-   🆕 for something new. The send page also lists gaps (no title, place or person in charge) for
+   Other shared places and typed-in homes show theirs. The church itself isn't mentioned at all
+   (no "📍 Church"): it's where things are unless the message says otherwise.
+9. **Changes since the last message** are marked at the start of the line, in place of the usual
+   icon: 🔄 … _time changed_ / _place changed_, ❌ … ~struck through~ _cancelled_, 🆕 for something
+   new. A place that changed is always shown, even when it's the church. The send page also lists gaps (no title, place or person in charge) for
    leaders to fill in; gaps never appear in the message itself (it says _details coming_).
+
+10. **The same icon always means the same thing**, in both communities, so parents can scan:
+
+    | Icon | Means |
+    |---|---|
+    | 🎯 | Activity (Youth and Primary) |
+    | 📖 | Sunday lesson |
+    | ⭐ | Special event |
+    | 📍 · 👤 / 👥 · 📝 | Where (left out when it's the church) · who's in charge or teaching (one / several) · notes |
+    | 📋 | A Sunday assignment (the role name says which) |
+    | ❌ · 🚫 | Cancelled · no-meeting day |
+    | 🔄 · 🆕 | Changed · new since the last message |
+    | 📅 · ⏰ · 🔔 | Weekly announcement · reminder · update |
 
 The builder is `app/src/lib/announce/render.ts`; `npm run test:unit` checks the formats below.
 
@@ -37,28 +52,31 @@ Find your group below 👇
     📍 Church parking lot
 
 *━━ YOUNG WOMEN ━━*
-🏀 *Wed 7:00–8:30* – Christmas ornament crafts
-    📍 Smith home, 12 Oak St · 👤 Ava M., Mia R.
-📖 *Sun* – "Lesson title" · Emma L. / Sister Brown
-🙋 Greeting: Ava M., Mia R.
+🎯 *Wed 7:00–8:30* – Christmas ornament crafts
+    📍 Smith home, 12 Oak St · 👥 Ava M., Mia R.
+📖 *Sun* – "Lesson title"
+    👥 Emma L., Sister Brown
+📋 Greeting: Ava M., Mia R.
 
 *━━ DEACONS ━━*
-🏀 *Wed 7:00–8:30* – Food bank service _(with Teachers)_
-    📍 Food Bank · 👤 Ethan B., Liam K.
-📖 *Sun* – "Lesson title" · Owen P., Bro. Smith
-🍞 Passing: Ethan B., Liam K., Owen P., Ben H.
+🎯 *Wed 7:00–8:30* – Food bank service _(with Teachers)_
+    📍 Food Bank · 👥 Ethan B., Liam K.
+📖 *Sun* – "Lesson title"
+    👥 Owen P., Bro. Smith
+📋 Passing: Ethan B., Liam K., Owen P., Ben H.
 
 *━━ TEACHERS ━━*
-🏀 *Wed 7:00–8:30* – Food bank service _(with Deacons)_
-    📍 Food Bank · 👤 Ethan B., Liam K.
-📖 *Sun* – "Lesson title" · _details coming_
-🍞 Bread: Jacob T.
+🎯 *Wed 7:00–8:30* – Food bank service _(with Deacons)_
+    📍 Food Bank · 👥 Ethan B., Liam K.
+📖 *Sun* – _lesson details coming_
+📋 Bread: Jacob T.
 
 *━━ PRIESTS ━━*
-🏀 *Wed 6:30* – Temple baptisms (leave from church)
+🎯 *Wed 6:30* – Temple baptisms (leave from church)
     📍 Temple · 👤 Noah S.
-📖 *Sun* – "Lesson title" · Caleb W. / Bro. Jones
-🍞 Blessing: Noah S., Caleb W.
+📖 *Sun* – "Lesson title"
+    👥 Caleb W., Bro. Jones
+📋 Blessing: Noah S., Caleb W.
 
 📆 Full schedules & calendar: gather.example/y/k3x9
 ```
@@ -69,8 +87,8 @@ Primary (1st/3rd-Wednesday week; no Sunday section):
 Find your group below 👇
 
 *━━ YOUNGER GIRLS ━━*
-🎨 *Wed 7:00–8:30* – Christmas cards for the care home
-    📍 Church · 👤 Sister Lee
+🎯 *Wed 7:00–8:30* – Christmas cards for the care home
+    👤 Sister Lee
 
 *━━ OLDER GIRLS ━━*
 …
@@ -91,15 +109,15 @@ Tuesday, for Wednesday:
 ⏰ *YOUTH · Tomorrow (Wed Dec 2)*
 
 *━━ DEACONS & TEACHERS ━━*
-🏀 7:00–8:30 – Food bank service
-    📍 Food Bank · 👤 Ethan B., Liam K.
+🎯 7:00–8:30 – Food bank service
+    📍 Food Bank · 👥 Ethan B., Liam K.
 
 *━━ PRIESTS ━━*
-🏀 6:30 – Temple baptisms 🔄 _time changed_
+🔄 6:30 – Temple baptisms _time changed_
     📍 Temple · 👤 Noah S.
 
 *━━ YOUNG WOMEN ━━*
-❌ _Cancelled this week_
+❌ 7:00–8:30 – ~Christmas ornament crafts~ _cancelled_
 ```
 
 In a reminder, a section header may join groups whose content is identical ("DEACONS &
@@ -110,9 +128,10 @@ Saturday, for Sunday:
 ⏰ *YOUTH · Tomorrow (Sun Dec 6 · Fast Sunday)*
 
 *━━ DEACONS ━━*
-📖 "Lesson title" – Owen P. / Bro. Smith
+📖 "Lesson title"
+    👥 Owen P., Bro. Smith
     https://www.churchofjesuschrist.org/…
-🍞 Passing: Ethan B., Liam K., Owen P., Ben H.
+📋 Passing: Ethan B., Liam K., Owen P., Ben H.
 
 *━━ TEACHERS ━━*
 …
@@ -147,8 +166,8 @@ silently truncated. The worst case is an extra tap.
 Wednesday moved to the gym
 
 *━━ DEACONS & TEACHERS ━━*
-🏀 *Wed Dec 2 7:00–8:30* – Food bank service 🔄 _place changed_
-    📍 Gym · 👤 Ethan B., Liam K.
+🔄 *Wed Dec 2 7:00–8:30* – Food bank service _place changed_
+    📍 Gym · 👥 Ethan B., Liam K.
 ```
 
 An update covers today through the date the leader picks (up to a week) and shows only what changed
