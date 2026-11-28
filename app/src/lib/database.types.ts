@@ -621,14 +621,14 @@ isOneToOne: false
                   ]
                 },"schedule_versions": {
                   Row: {
-                    "activity_end": string,"activity_start": string,"activity_weekday": number,"building_nights": (number)[],"default_location_id": string,"effective_from": string,"id": string,"label": string,"status": Database["public"]['Enums']["version_status"]
+                    "activity_end": string,"activity_start": string,"activity_weekday": number,"building_nights": (number)[],"default_location_id": string,"effective_from": string,"id": string,"label": string,"nudged_at": string | null,"status": Database["public"]['Enums']["version_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "activity_end": string,"activity_start": string,"activity_weekday": number,"building_nights"?: (number)[],"default_location_id": string,"effective_from": string,"id"?: string,"label": string,"status"?: Database["public"]['Enums']["version_status"]
+                    "activity_end": string,"activity_start": string,"activity_weekday": number,"building_nights"?: (number)[],"default_location_id": string,"effective_from": string,"id"?: string,"label": string,"nudged_at"?: string | null,"status"?: Database["public"]['Enums']["version_status"]
                   }
                   Update: {
-                    "activity_end"?: string,"activity_start"?: string,"activity_weekday"?: number,"building_nights"?: (number)[],"default_location_id"?: string,"effective_from"?: string,"id"?: string,"label"?: string,"status"?: Database["public"]['Enums']["version_status"]
+                    "activity_end"?: string,"activity_start"?: string,"activity_weekday"?: number,"building_nights"?: (number)[],"default_location_id"?: string,"effective_from"?: string,"id"?: string,"label"?: string,"nudged_at"?: string | null,"status"?: Database["public"]['Enums']["version_status"]
                   }
                   Relationships: [
                     {
@@ -753,6 +753,12 @@ isOneToOne: false
 "local_today":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"merge_names":
+{ Args: { "p_from": string,"p_into": string }; Returns: undefined
+                           },
+"name_list":
+{ Args: { "p_year": number }; Returns: Json
+                           },
 "new_link_token":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -776,6 +782,12 @@ isOneToOne: false
                            },
 "record_announcement_sent":
 { Args: { "p_data": Json,"p_id": string,"p_text": string,"p_via": string }; Returns: undefined
+                           },
+"remove_name":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"rename_name":
+{ Args: { "p_display": string,"p_id": string }; Returns: undefined
                            },
 "renew_public_link":
 { Args: { "p_community"?: string,"p_group"?: string }; Returns: string

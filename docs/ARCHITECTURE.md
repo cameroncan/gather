@@ -239,6 +239,8 @@ or ❌ cancelled.
 | 2026-11-25 | No day-before reminder on the weekly announcement's own day (the weekly one covers tomorrow) |
 | 2026-11-25 | Announcer emails go through an outbox table delivered by the `send-notifications` Edge Function over SMTP (Resend) |
 | 2026-11-27 | Sign-in by a 6-digit email code (works on any device); the email's button still works in the browser that asked |
+| 2026-11-28 | Sent announcements' saved text and data are cleared 7 days after their dates (they can hold home addresses and names) |
+| 2026-11-28 | Names: admins rename, merge and remove in Settings → Names; likely doubles are suggested, never merged automatically |
 | 2026-11-27 | Parent links: admins make them (one live link per group and per community); leaders can see them. Pages and feeds show notes but never home addresses. The feed is a Cloudflare Pages Function calling `public_schedule()` with the public key |
 
 ## 12. Open questions

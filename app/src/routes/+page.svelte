@@ -2,6 +2,7 @@
 	import { auth } from '#lib/auth.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { addDays, formatDay, formatTimeRange, formatWeek, todayInWard, weekStart } from '#lib/dates.ts';
+	import YearNudge from '#lib/settings/YearNudge.svelte';
 
 	type Group = { id: string; name: string; sort: number; community_id: string };
 	type Gathering = {
@@ -115,6 +116,7 @@
 		</p>
 	</section>
 {:else}
+	{#if auth.person.is_admin}<YearNudge />{/if}
 	<section class="head">
 		<div>
 			<h1>Upcoming</h1>

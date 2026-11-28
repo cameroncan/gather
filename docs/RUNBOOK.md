@@ -86,6 +86,26 @@ node scripts/import-fsy-lessons.mjs | psql "$DATABASE_URL"
 
 or in SQL Editor: `select public.request_lesson_import();`
 
+## Names
+
+**Settings → Names** lists everyone typed into the plans for the year, how often and in which
+groups. Fix a spelling there (it changes everywhere), **merge** a person typed two ways ("Ethan B."
+and "Ethan B"; Gather suggests likely pairs), or remove a name from every date. Each calendar year
+has its own list; the previous year's names are deleted on **January 31**.
+
+## Next program year
+
+When the calendar reaches a program year nobody has set up (normally Aug 1), Gather copies the
+current settings forward as **provisional** so planning carries on. Within 90 days of it starting,
+admins get one email and a banner on Upcoming until someone opens **Settings → Program year**,
+checks the activity night, times and building nights, and confirms it.
+
+## What's cleared automatically
+
+- Home addresses typed into a gathering: 7 days after it.
+- The copy of each sent announcement (it can hold addresses and names): 7 days after its dates.
+- Last year's names: January 31.
+
 ## Parent links
 
 **Settings → Parent links** gives each group, and each community as a whole, an unlisted page
