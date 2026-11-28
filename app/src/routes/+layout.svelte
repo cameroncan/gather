@@ -43,10 +43,10 @@
 
 <div class="shell">
 	{#if isPublic && !auth.person}
-		<header class="top"><span class="brand">Gather</span></header>
+		<header class="top"><span class="brand"><img src={favicon} alt="" />Gather</span></header>
 	{:else}
 	<header class="top">
-		<a class="brand" href="/">Gather</a>
+		<a class="brand" href="/"><img src={favicon} alt="" />Gather</a>
 		{#if auth.person}
 			<nav aria-label="Main">
 				<a href="/" aria-current={page.url.pathname === '/' ? 'page' : undefined}>Upcoming</a>
@@ -76,15 +76,19 @@
 </div>
 
 <style>
+	/* Colours from the icon: night blue, campfire orange, firelight cream */
 	:global(:root) {
-		--bg: #f4f6f9;
+		--bg: #f7f4ee;
 		--surface: #ffffff;
-		--fg: #17212c;
-		--muted: #5b6878;
-		--line: #dde3ea;
-		--accent: #2a55c6;
-		--accent-fg: #ffffff;
-		--soft: #edf1f6;
+		--fg: #1a2238;
+		--muted: #5d6580;
+		--line: #e3ddd2;
+		--accent: #2e4386;
+		--accent-fg: #fffaf1;
+		--soft: #f0ebe2;
+		--brand: #1b2647;
+		--on-brand: #fff4e0;
+		--flame: #f58a2a;
 		--warn: #9a5b00;
 		--bad: #b3261e;
 		--good: #1d7a4b;
@@ -93,14 +97,15 @@
 	}
 	@media (prefers-color-scheme: dark) {
 		:global(:root) {
-			--bg: #10161d;
-			--surface: #17202a;
-			--fg: #e5ecf3;
-			--muted: #94a2b1;
-			--line: #283442;
-			--accent: #86a2ff;
-			--accent-fg: #0b1020;
-			--soft: #1d2834;
+			--bg: #0e1429;
+			--surface: #172042;
+			--fg: #f3ecdf;
+			--muted: #a2aac3;
+			--line: #2a3660;
+			--accent: #ffa552;
+			--accent-fg: #1b2647;
+			--soft: #1d2850;
+			--brand: #141c3a;
 			--warn: #f0a93c;
 			--bad: #ff7f75;
 			--good: #5ccb90;
@@ -156,10 +161,40 @@
 		grid-template-areas: 'brand nav who';
 		align-items: center;
 		gap: 6px 18px;
-		padding-top: env(safe-area-inset-top);
+		/* A night-blue bar the full width of the window, while the header stays in the page grid */
+		margin-top: -12px;
+		padding: calc(10px + env(safe-area-inset-top)) 0 10px;
+		background: var(--brand);
+		color: var(--on-brand);
+		box-shadow: 0 0 0 100vmax var(--brand);
+		clip-path: inset(0 -100vmax);
 	}
 	.brand {
 		grid-area: brand;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		color: var(--on-brand);
+		text-decoration: none;
+		font-weight: 700;
+		font-size: 1.15rem;
+		letter-spacing: -0.01em;
+	}
+	.brand img {
+		width: 28px;
+		height: 28px;
+		border-radius: 7px;
+	}
+	.top .name {
+		color: color-mix(in srgb, var(--on-brand) 75%, transparent);
+	}
+	.top :global(button.link) {
+		color: var(--on-brand);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.top :global(:focus-visible) {
+		outline-color: var(--flame);
 	}
 	nav {
 		grid-area: nav;
@@ -171,16 +206,19 @@
 		grid-area: who;
 	}
 	nav a {
-		color: var(--muted);
+		color: color-mix(in srgb, var(--on-brand) 72%, transparent);
 		text-decoration: none;
 		font-size: 0.95rem;
 		padding-block: 4px;
 		border-bottom: 2px solid transparent;
 		white-space: nowrap;
 	}
+	nav a:hover {
+		color: var(--on-brand);
+	}
 	nav a[aria-current='page'] {
-		color: var(--fg);
-		border-bottom-color: var(--accent);
+		color: var(--on-brand);
+		border-bottom-color: var(--flame);
 	}
 	@media (max-width: 640px) {
 		.top {
@@ -199,14 +237,16 @@
 			gap: 12px;
 			overflow-x: auto;
 			scrollbar-width: none;
-			border-bottom: 1px solid var(--line);
+			border-top: 1px solid color-mix(in srgb, var(--on-brand) 18%, transparent);
 		}
 		nav::-webkit-scrollbar {
 			display: none;
 		}
 		nav a {
-			padding-block: 8px 6px;
-			margin-bottom: -1px;
+			padding-block: 8px 4px;
+		}
+		.top {
+			padding-bottom: 0;
 		}
 	}
 	/* Shared form controls */
@@ -284,13 +324,6 @@
 	}
 	:global(.error) {
 		color: var(--bad);
-	}
-	.brand {
-		font-weight: 700;
-		font-size: 1.15rem;
-		color: var(--fg);
-		text-decoration: none;
-		letter-spacing: -0.01em;
 	}
 	.who {
 		display: flex;

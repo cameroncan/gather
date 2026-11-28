@@ -125,7 +125,7 @@
 	}
 	.tabs button[aria-selected='true'] {
 		color: var(--fg);
-		box-shadow: inset 0 -2px 0 var(--accent);
+		box-shadow: inset 0 -2px 0 var(--flame);
 		font-weight: 600;
 	}
 	@media (max-width: 600px) {
