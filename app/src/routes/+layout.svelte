@@ -3,12 +3,23 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { auth } from '#lib/auth.svelte.ts';
+	import { syncPush } from '#lib/announce/push.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 
 	$effect(() => {
 		void auth.start();
+	});
+
+	// Keep phone notifications alive: browsers sometimes drop a subscription without telling anyone.
+	let pushSyncedFor = '';
+	$effect(() => {
+		const id = auth.person?.id;
+		if (id && id !== pushSyncedFor) {
+			pushSyncedFor = id;
+			void syncPush();
+		}
 	});
 
 	// Anyone not signed in goes to the sign-in page. Arriving from a sign-in link that didn't work

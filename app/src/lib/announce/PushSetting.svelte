@@ -2,9 +2,9 @@
 	// "Notifications on this phone": turns Web Push on or off for this device, so the announcer hears
 	// the moment a message is ready. iPhones only allow it once Gather is on the Home Screen.
 	import { onMount } from 'svelte';
-	import { PUBLIC_VAPID_KEY } from '$app/env/public';
 	import { supabase } from '../supabase.ts';
 	import { errorMessage } from '../groups.ts';
+	import { currentEndpoint, isInstalled, isIos, pushSupported, turnOffPush, turnOnPush } from './push.ts';
 
 	type Device = { id: string; endpoint: string; device: string | null; created_at: string };
 	type Status = 'loading' | 'unsupported' | 'install' | 'blocked' | 'off' | 'on';
@@ -15,46 +15,14 @@
 	let busy = $state(false);
 	let message = $state<{ ok: boolean; text: string } | null>(null);
 
-	const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-	const isInstalled = () =>
-		matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-
-	function deviceLabel(): string {
-		const ua = navigator.userAgent;
-		const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || isIos() ? 'iPad' : /Android/.test(ua) ? 'Android'
-			: /Mac OS X/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /CrOS/.test(ua) ? 'Chromebook' : /Linux/.test(ua) ? 'Linux' : 'Device';
-		if (os === 'iPhone' || os === 'iPad' || os === 'Android') return os;
-		const browser = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
-		return `${browser} on ${os}`;
-	}
-
-	/** The VAPID key as bytes, as pushManager.subscribe wants it. */
-	function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
-		const b64 = (base64url + '='.repeat((4 - (base64url.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/');
-		const raw = atob(b64);
-		const out = new Uint8Array(new ArrayBuffer(raw.length));
-		for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
-		return out;
-	}
-
 	async function loadDevices() {
 		const { data } = await supabase.from('push_subscriptions').select('id, endpoint, device, created_at').order('created_at');
 		devices = data ?? [];
 	}
 
-	async function save(sub: PushSubscription) {
-		const json = sub.toJSON();
-		const { error } = await supabase.rpc('save_push_subscription', {
-			p_endpoint: sub.endpoint,
-			p_p256dh: json.keys?.p256dh ?? '',
-			p_auth: json.keys?.auth ?? '',
-			p_device: deviceLabel()
-		});
-		if (error) throw new Error(errorMessage(error));
-	}
-
+	// The layout has already refreshed this device's subscription (syncPush), so this only reads.
 	async function refresh() {
-		if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window) || !PUBLIC_VAPID_KEY) {
+		if (!pushSupported()) {
 			status = isIos() && !isInstalled() ? 'install' : 'unsupported';
 			return;
 		}
@@ -62,18 +30,9 @@
 			status = 'blocked';
 			return;
 		}
-		const reg = await navigator.serviceWorker.ready;
-		const sub = await reg.pushManager.getSubscription();
-		endpoint = sub?.endpoint ?? null;
+		endpoint = await currentEndpoint();
 		await loadDevices();
-		if (sub && Notification.permission === 'granted') {
-			// Signed in as someone else on this device since? Notifications follow whoever is signed in.
-			if (!devices.some((d) => d.endpoint === sub.endpoint)) {
-				await save(sub);
-				await loadDevices();
-			}
-			status = 'on';
-		} else status = 'off';
+		status = endpoint && devices.some((d) => d.endpoint === endpoint) ? 'on' : 'off';
 	}
 
 	onMount(() => {
@@ -87,17 +46,12 @@
 		busy = true;
 		message = null;
 		try {
-			const permission = await Notification.requestPermission();
+			const permission = await turnOnPush();
 			if (permission !== 'granted') {
 				status = permission === 'denied' ? 'blocked' : 'off';
 				return;
 			}
-			const reg = await navigator.serviceWorker.ready;
-			const sub =
-				(await reg.pushManager.getSubscription()) ??
-				(await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(PUBLIC_VAPID_KEY) }));
-			await save(sub);
-			endpoint = sub.endpoint;
+			endpoint = await currentEndpoint();
 			await loadDevices();
 			status = 'on';
 			message = { ok: true, text: 'Notifications are on for this device.' };
@@ -112,12 +66,7 @@
 		busy = true;
 		message = null;
 		try {
-			const reg = await navigator.serviceWorker.ready;
-			const sub = await reg.pushManager.getSubscription();
-			if (sub) {
-				await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
-				await sub.unsubscribe();
-			}
+			await turnOffPush();
 			endpoint = null;
 			await loadDevices();
 			status = 'off';

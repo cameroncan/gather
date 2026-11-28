@@ -289,11 +289,11 @@
       // Authentication → Emails → Templates → Confirm signup and Magic Link.
       "template": {
         "confirmation": {
-          "subject": "Your Gather sign-in link",
+          "subject": "Your Gather sign-in code",
           "content_path": "./supabase/templates/sign-in.html"
         },
         "magic_link": {
-          "subject": "Your Gather sign-in link",
+          "subject": "Your Gather sign-in code",
           "content_path": "./supabase/templates/sign-in.html"
         }
       },

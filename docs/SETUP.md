@@ -48,11 +48,12 @@ domain you already own.
    - Redirect URLs: `https://gather.<your-domain>/**`
 5. **Authentication → Sign In / Providers → Email:** leave **Confirm email** on. Without it, anyone
    could sign up through the API with a leader's email and a password, skip proving it's theirs, and
-   be linked to that leader.
+   be linked to that leader. On the same page, check **Email OTP Length** is `6` (the sign-in code)
+   and **Email OTP Expiration** is `3600` (one hour).
 6. **Authentication → Emails → Templates:** in both **Confirm signup** (a leader's first sign-in)
-   and **Magic Link** (every one after), set the subject to `Your Gather sign-in link` and paste
-   `supabase/templates/sign-in.html` as the body. The first sign-in is then the same one email and
-   one tap as every other.
+   and **Magic Link** (every one after), set the subject to `Your Gather sign-in code` and paste
+   `supabase/templates/sign-in.html` as the body. The email carries a 6-digit code that works on any
+   device, plus a button for the device that asked.
 
 ### 2. Email (Resend)
 1. Create an account at resend.com, add the domain, and add the DNS records it shows (SPF/DKIM)

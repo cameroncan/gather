@@ -1,62 +1,151 @@
 <script lang="ts">
+	// Sign in with a code from email. The email also has a button, which works only in the browser
+	// that asked for it (Supabase's PKCE flow); the code works anywhere, so it's the main way in.
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { auth } from '#lib/auth.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 
-	let email = $state('');
-	let status = $state<'idle' | 'sending' | 'sent' | 'error'>('idle');
-	let error = $state('');
+	// Remember who we sent a code to: an iPhone may reload Gather while someone checks their email,
+	// and asking again would make the code they're holding useless.
+	const PENDING_KEY = 'gather-sign-in';
+	const CODE_LIFE_MS = 60 * 60 * 1000;
 
-	// Set when a sign-in link brought someone here without signing them in
+	function pending(): string {
+		try {
+			const saved = JSON.parse(localStorage.getItem(PENDING_KEY) ?? 'null') as { email: string; at: number } | null;
+			return saved && Date.now() - saved.at < CODE_LIFE_MS ? saved.email : '';
+		} catch {
+			return '';
+		}
+	}
+	function setPending(value: string | null) {
+		try {
+			if (value) localStorage.setItem(PENDING_KEY, JSON.stringify({ email: value, at: Date.now() }));
+			else localStorage.removeItem(PENDING_KEY);
+		} catch {
+			// Private browsing: the page just won't remember
+		}
+	}
+
+	const sentTo = pending();
+	let email = $state(sentTo);
+	let code = $state('');
+	let step = $state<'email' | 'code'>(sentTo ? 'code' : 'email');
+	let busy = $state(false);
+	let error = $state('');
+	let resent = $state(false);
+
+	// Set when a sign-in button brought someone here without signing them in
 	const linkProblem = $derived(page.url.searchParams.get('link'));
 
 	$effect(() => {
-		if (auth.session) void goto('/', { replace: true });
+		if (auth.session) {
+			setPending(null);
+			void goto('/', { replace: true });
+		}
 	});
 
-	async function send(event: SubmitEvent) {
-		event.preventDefault();
-		status = 'sending';
+	async function sendCode() {
+		busy = true;
+		error = '';
 		const { error: err } = await supabase.auth.signInWithOtp({
 			email: email.trim(),
 			options: { emailRedirectTo: `${location.origin}/` }
 		});
+		busy = false;
 		if (err) {
-			status = 'error';
 			error =
 				err.status === 429
-					? 'Too many sign-in emails were requested. Wait a few minutes and try again.'
+					? 'Too many sign-in emails were requested. Wait a minute and try again.'
 					: `The sign-in email couldn't be sent: ${err.message}`;
-		} else {
-			status = 'sent';
+			return false;
 		}
+		setPending(email.trim());
+		code = '';
+		step = 'code';
+		return true;
+	}
+
+	async function submitEmail(event: SubmitEvent) {
+		event.preventDefault();
+		resent = false;
+		await sendCode();
+	}
+
+	async function resend() {
+		resent = await sendCode();
+	}
+
+	async function submitCode(event: SubmitEvent) {
+		event.preventDefault();
+		const token = code.replace(/\D/g, '');
+		if (!token) return;
+		busy = true;
+		error = '';
+		resent = false;
+		const { error: err } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: 'email' });
+		busy = false;
+		if (err) {
+			error =
+				err.status === 429
+					? 'Too many tries. Wait a minute, then try again.'
+					: 'That code didn’t work. Check it against the newest Gather email, or send a new one.';
+		}
+		// On success the session effect above takes over
+	}
+
+	function differentEmail() {
+		setPending(null);
+		step = 'email';
+		code = '';
+		error = '';
+		resent = false;
 	}
 </script>
 
 <section class="card">
 	<h1>Sign in</h1>
-	{#if status === 'sent'}
-		<p>We sent a sign-in link to <b>{email}</b>. Open it on this phone or computer to continue.</p>
-		<button type="button" class="link" onclick={() => (status = 'idle')}>Use a different email</button>
+	{#if step === 'code'}
+		<p>We emailed a 6-digit code to <b>{email}</b>. Enter it here.</p>
+		<form onsubmit={submitCode}>
+			<label for="code">Sign-in code</label>
+			<input
+				id="code"
+				class="code"
+				inputmode="numeric"
+				autocomplete="one-time-code"
+				pattern="[0-9 ]*"
+				maxlength="12"
+				required
+				bind:value={code}
+			/>
+			<button type="submit" disabled={busy}>{busy ? 'Checking…' : 'Sign in'}</button>
+		</form>
+		{#if error}<p class="error" role="alert">{error}</p>{/if}
+		{#if resent}<p class="muted" role="status">A new code is on its way. Use the newest email.</p>{/if}
+		<p class="muted small">
+			Nothing arrived? Check your spam folder, or
+			<button type="button" class="link" disabled={busy} onclick={resend}>send a new code</button>.
+			<br />
+			<button type="button" class="link" onclick={differentEmail}>Use a different email</button>
+		</p>
 	{:else}
 		{#if linkProblem === 'elsewhere'}
 			<p class="notice" role="status">
-				That link was opened in a different browser from the one that asked for it, so it couldn't sign you in.
-				Enter your email here for a new link, and open it on this same phone or computer.
+				That button was opened in a different browser from the one that asked for it, so it couldn't sign
+				you in here. Enter your email for a new code, and type the code in instead.
 			</p>
 		{:else if linkProblem === 'expired'}
-			<p class="notice" role="status">That sign-in link has expired or was already used. Enter your email for a new one.</p>
+			<p class="notice" role="status">That sign-in email has expired or was already used. Enter your email for a new code.</p>
 		{/if}
-		<p class="muted">Enter the email address your ward admin added for you. We'll send you a link; there's no password.</p>
-		<form onsubmit={send}>
+		<p class="muted">Enter the email address your ward admin added for you. We'll email you a code; there's no password.</p>
+		<form onsubmit={submitEmail}>
 			<label for="email">Email</label>
 			<input id="email" type="email" autocomplete="email" required bind:value={email} />
-			<button type="submit" disabled={status === 'sending'}>
-				{status === 'sending' ? 'Sending…' : 'Email me a sign-in link'}
-			</button>
+			<button type="submit" disabled={busy}>{busy ? 'Sending…' : 'Email me a code'}</button>
 		</form>
-		{#if status === 'error'}<p class="error" role="alert">{error}</p>{/if}
+		{#if error}<p class="error" role="alert">{error}</p>{/if}
 	{/if}
 </section>
 
@@ -108,5 +197,14 @@
 	}
 	.error {
 		color: var(--bad);
+	}
+	.code {
+		font-size: 1.4rem;
+		letter-spacing: 0.3em;
+		font-variant-numeric: tabular-nums;
+	}
+	.small {
+		font-size: 0.9rem;
+		line-height: 1.7;
 	}
 </style>
