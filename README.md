@@ -28,10 +28,11 @@ Gather does two things:
 - **Phase 3 (parent pages and calendars):** built. An unlisted page and calendar feed per group
   and per community (Settings → Parent links), showing names, times, places and lesson links but
   never home addresses (174 database tests, 15 unit tests).
-- **Phase 4 (year-round upkeep), part 1:** built. Settings → Names (rename, merge, remove; likely
-  doubles suggested), a reminder to confirm a copied-forward program year, and copies of sent
-  announcements cleared a week after their dates (192 database tests, 20 unit tests).
-- **Next:** Phase 4, part 2: moving planned work along when the activity night changes.
+- **Phase 4 (year-round upkeep):** built. Settings → Names (rename, merge, remove; likely doubles
+  suggested), a reminder to confirm a copied-forward program year, copies of sent announcements
+  cleared a week after their dates, and planned activities that move with a changed activity
+  night (212 database tests, 20 unit tests).
+- All four phases are built.
 
 ## Repository
 

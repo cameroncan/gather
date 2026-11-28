@@ -33,6 +33,8 @@
 		changed: number;
 		added: number;
 		conflicts: { date: string; kind: string; group: string; title: string | null; reason: string }[];
+		moved: { group: string; title: string | null; from: string; to: string; gym_released: boolean }[];
+		released: { group: string; title: string | null; date: string }[];
 	};
 
 	let { communities, onChanged }: { communities: Community[]; onChanged: () => void } = $props();
@@ -174,7 +176,7 @@
 			return;
 		}
 		const s = data as unknown as Summary;
-		if (s.conflicts.length === 0 && s.removed + s.changed + s.added === 0) return save();
+		if (s.conflicts.length === 0 && s.removed + s.changed + s.added + s.moved.length + s.released.length === 0) return save();
 		preview = s;
 	}
 
@@ -191,11 +193,12 @@
 		}
 		const s = data as unknown as Summary;
 		const parts = [
+			s.moved.length && `${s.moved.length} planned ${s.moved.length === 1 ? 'activity' : 'activities'} moved to the new night (leaders emailed)`,
 			s.changed && `${s.changed} moved to the new time or place`,
 			s.removed && `${s.removed} taken off the calendar`,
 			s.added && `${s.added} added`
 		].filter(Boolean);
-		const message = parts.length ? `Saved. Unplanned dates: ${parts.join(', ')}.` : 'Saved.';
+		const message = parts.length ? `Saved: ${parts.join('; ')}.` : 'Saved.';
 		await load(s.id); // reselecting clears messages
 		done = message;
 		onChanged();
@@ -351,25 +354,38 @@
 				{#if preview}
 					<div class="st-msg warn" role="status">
 						{#if preview.conflicts.length}
-							<b>Leaders already planned these, and this change would leave them without a night:</b>
+							<b>Leaders already planned these, and there’s no new night to move them to:</b>
 							<ul>
 								{#each preview.conflicts as k, i (i)}
-									<li>
-										{formatDay(k.date)}, {k.group}: {k.title ?? (k.kind === 'lesson' ? 'lesson' : 'activity')}
-										{#if k.reason === 'gym'}(holds the gym, which needs a building night){/if}
-									</li>
+									<li>{formatDay(k.date)}, {k.group}: {k.title ?? (k.kind === 'lesson' ? 'lesson' : 'activity')}</li>
 								{/each}
 							</ul>
 							<p>Ask those leaders to move or cancel them, or start the change after the last one.</p>
 							<div class="actions"><button type="button" class="btn" onclick={() => (preview = null)}>Back</button></div>
 						{:else}
-							<b>Saving will change dates nobody has planned yet:</b>
-							<ul>
-								{#if preview.changed}<li>{preview.changed} move to the new time or place</li>{/if}
-								{#if preview.removed}<li>{preview.removed} come off nights that no longer have activities</li>{/if}
-								{#if preview.added}<li>{preview.added} are added on the new nights</li>{/if}
-							</ul>
-							<p>Anything a leader has planned keeps its date, time and place.</p>
+							{#if preview.moved.length || preview.released.length}
+								<b>Plans that move with the night</b> (their leaders get an email):
+								<ul>
+									{#each preview.moved as k, i (i)}
+										<li>
+											{formatDay(k.from)} → {formatDay(k.to)}, {k.group}: {k.title ?? 'activity'}
+											{#if k.gym_released}<span class="st-sub">(at the church; the gym isn’t free that night)</span>{/if}
+										</li>
+									{/each}
+									{#each preview.released as k, i (i)}
+										<li>{formatDay(k.date)}, {k.group}: {k.title ?? 'activity'} <span class="st-sub">(moves out of the gym; it isn’t a building night any more)</span></li>
+									{/each}
+								</ul>
+								<p>Everything filled in comes along: title, who’s in charge, notes, and combined groups. A time or place the leader chose stays; the rest take the new defaults.</p>
+							{/if}
+							{#if preview.changed + preview.removed + preview.added}
+								<b>Dates nobody has planned yet:</b>
+								<ul>
+									{#if preview.changed}<li>{preview.changed} move to the new time or place</li>{/if}
+									{#if preview.removed}<li>{preview.removed} come off nights that no longer have activities</li>{/if}
+									{#if preview.added}<li>{preview.added} are added on the new nights</li>{/if}
+								</ul>
+							{/if}
 							<div class="actions">
 								<button type="button" class="btn" onclick={() => (preview = null)} disabled={busy}>Back</button>
 								<button type="button" class="btn primary" onclick={save} disabled={busy}>Save changes</button>

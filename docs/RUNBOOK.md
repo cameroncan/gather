@@ -100,6 +100,19 @@ current settings forward as **provisional** so planning carries on. Within 90 da
 admins get one email and a banner on Upcoming until someone opens **Settings → Program year**,
 checks the activity night, times and building nights, and confirms it.
 
+## Changing the activity night
+
+Change it in **Settings → Program year** (for the rest of this year, or from a new year's start
+date). Before saving, Gather shows what will happen:
+
+- Activities a leader has planned move to the new night in the same week (Primary: the same
+  building night of the month, 1st → 1st). Title, people, notes and combined groups come along;
+  a time or place the leader chose stays. Their leaders get an email.
+- A gym booking that no longer lands on a building night moves back to the church.
+- If a plan has nowhere to go (say the new night is a no-meeting date), the change is refused and
+  names it. Ask that leader to move it, or start the change after it.
+- Sunday lessons and one-off events never move.
+
 ## What's cleared automatically
 
 - Home addresses typed into a gathering: 7 days after it.

@@ -122,9 +122,14 @@ before anything changes:
 | Generated slot, not yet edited | Moved silently |
 | Edited weekly activity | Moved to the new weekday **in the same week**, content kept |
 | Edited 1st/3rd-cadence activity (Primary) | Mapped by **position in the month** (1st → 1st, 3rd → 3rd), content kept |
-| Gym hold no longer on a building night | Released; the holder is notified to choose again |
-| Moved gathering now breaks a rule or lands on a blackout | Flagged in the preview |
+| Gym hold no longer on a building night (or the gym is taken on the new night) | Released to the default place; the leader is emailed |
+| Edited activity with nowhere to go (target blacked out, already planned, in the past, in another calendar year, or no matching building night) | The change is refused and names it |
 | One-off gatherings and Sundays | Not moved |
+
+The time and place follow the new defaults unless the leader had set their own. Groups combined
+into a moved gathering move with it. Leaders of every group concerned get one email listing what
+moved. A plan on a building night whose time differs from the default gets an override reason
+("Planned before the activity night changed") so it isn't refused by the building-night rule.
 
 Example: in Sep 2027, the 1st Wednesday is Sep 1 but the 1st Tuesday is Sep 7, so building nights
 and the gatherings on them don't line up week-for-week. The preview shows this before it's applied.
@@ -239,6 +244,7 @@ or ❌ cancelled.
 | 2026-11-25 | No day-before reminder on the weekly announcement's own day (the weekly one covers tomorrow) |
 | 2026-11-25 | Announcer emails go through an outbox table delivered by the `send-notifications` Edge Function over SMTP (Resend) |
 | 2026-11-27 | Sign-in by a 6-digit email code (works on any device); the email's button still works in the browser that asked |
+| 2026-11-28 | Planned activities move with a changed activity night (same week; Primary by position in the month) and their leaders are emailed, instead of the change being refused |
 | 2026-11-28 | Sent announcements' saved text and data are cleared 7 days after their dates (they can hold home addresses and names) |
 | 2026-11-28 | Names: admins rename, merge and remove in Settings → Names; likely doubles are suggested, never merged automatically |
 | 2026-11-27 | Parent links: admins make them (one live link per group and per community); leaders can see them. Pages and feeds show notes but never home addresses. The feed is a Cloudflare Pages Function calling `public_schedule()` with the public key |
@@ -278,11 +284,10 @@ or ❌ cancelled.
 - Settings changes reshape the calendar through `reapply_schedule()`: dates nobody has planned
   move to the new time or place, leave nights that no longer have activities, and appear on new
   ones. A date counts as planned by a leader once it was edited, has notes or its own place, names
-  someone, or is combined. Those are never moved; a change that would strand one is refused and
-  names it.
-- Saving a program year (`save_program_year`) first shows a preview of what will change. This is
-  the simple form of the §5 reschedule preview; moving planned work along with a change (same
-  week, position in the month) is still Phase 4.
+  someone, or is combined. When the activity night changes, planned activities move with it as §5
+  describes (`move_target()`); one with nowhere to go refuses the change and names it.
+- Saving a program year (`save_program_year`) first shows the §5 reschedule preview: plans that
+  move, gym holds given up, and the unplanned dates added, moved or removed.
 - Removing a no-meeting date gives the date its default slots back. Retiring a group removes its
   unplanned dates; a group whose leader planned ahead can't be retired until those are moved.
 - Adding new shared places isn't offered (only Church and Gym; anywhere else is typed in).

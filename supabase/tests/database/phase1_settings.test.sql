@@ -49,13 +49,14 @@ select is((select extract(dow from d)::int from wed), 3, 'Preview keeps Wednesda
 select is((select activity_weekday::int from public.schedule_versions where id = ((select v from yr) ->> 'id')::uuid), 3,
   'Preview keeps the setting');
 
--- ---------------------------------------------------------------- a leader's plan blocks a move
+-- ---------------------------------------------------------------- a leader's plan moves with the night
+-- (the moves themselves are tested in phase4_reschedule)
 update public.gatherings set title = 'Chair soccer'
  where kind = 'activity' and slot_group_id = '00000000-0000-0000-0000-0000000000a2' and date = (select d from wed);
-select throws_ok($$select public.save_program_year((select v || '{"activity_weekday": 2}' from yr), (select c from yr))$$,
-  'P0001', null, 'Moving the activity night is refused while a planned activity would be stranded');
+select is((select jsonb_array_length(public.save_program_year((select v || '{"activity_weekday": 2}' from yr), (select c from yr), true) -> 'moved')),
+  1, 'Preview lists the planned activity that would move to Tuesday');
 select is((select jsonb_array_length(public.save_program_year((select v || '{"activity_weekday": 2}' from yr), (select c from yr), true) -> 'conflicts')),
-  1, 'Preview lists the stranded plan instead');
+  0, '... and nothing in the way');
 
 -- ---------------------------------------------------------------- time change
 select lives_ok($$select public.save_program_year((select v || '{"activity_start": "18:30"}' from yr), (select c from yr))$$,
