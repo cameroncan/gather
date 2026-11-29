@@ -397,6 +397,18 @@ tr.pg-note td {
 .pg-add-date {
 	flex: 0 0 11rem;
 }
+.pg-add-time {
+	flex: 0 0 8.5rem;
+}
+@media (max-width: 560px) {
+	.pg-add-date,
+	.pg-add .grow {
+		flex: 1 1 100%;
+	}
+	.pg-add-time {
+		flex: 1 1 calc(50% - 5px);
+	}
+}
 .pg-add .grow {
 	flex: 1 1 12rem;
 }

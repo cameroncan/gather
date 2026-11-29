@@ -581,16 +581,29 @@
 	// ---------------------------------------------------------------- adding one-off events
 	let newDate = $state('');
 	let newTitle = $state('');
+	let newStart = $state('');
+	let newEnd = $state('');
 	let adding = $state(false);
 
 	async function addEvent(e: SubmitEvent) {
 		e.preventDefault();
-		adding = true;
 		gridError = '';
+		if (newStart && newEnd && newEnd <= newStart) {
+			gridError = 'The event has to end after it starts.';
+			return;
+		}
+		adding = true;
 		saveStatus.begin();
 		const ins = await supabase
 			.from('gatherings')
-			.insert({ kind: 'oneoff', date: newDate, title: newTitle.trim() || null, location_id: defaultPlace || null })
+			.insert({
+				kind: 'oneoff',
+				date: newDate,
+				start_time: newStart || null,
+				end_time: newEnd || null,
+				title: newTitle.trim() || null,
+				location_id: defaultPlace || null
+			})
 			.select('id')
 			.single();
 		const link = ins.data
@@ -604,6 +617,8 @@
 			saveStatus.end();
 			newDate = '';
 			newTitle = '';
+			newStart = '';
+			newEnd = '';
 			await refresh();
 		}
 		adding = false;
@@ -862,6 +877,14 @@
 					<div class="field pg-add-date">
 						<label for="new-event-date">Event date</label>
 						<input id="new-event-date" type="date" class:empty={!newDate} required min={from} bind:value={newDate} />
+					</div>
+					<div class="field pg-add-time">
+						<label for="new-event-start">Starts</label>
+						<input id="new-event-start" type="time" step="300" class:empty={!newStart} bind:value={newStart} />
+					</div>
+					<div class="field pg-add-time">
+						<label for="new-event-end">Ends</label>
+						<input id="new-event-end" type="time" step="300" class:empty={!newEnd} bind:value={newEnd} />
 					</div>
 					<div class="field grow">
 						<label for="new-event-title">What</label>
