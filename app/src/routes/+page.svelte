@@ -229,6 +229,7 @@
 	.week {
 		display: grid;
 		gap: 8px;
+		margin-top: 22px;
 	}
 	.week h2 {
 		font-size: 0.8rem;
