@@ -511,14 +511,14 @@ isOneToOne: false
                   ]
                 },"people": {
                   Row: {
-                    "auth_user_id": string | null,"created_at": string,"email": string,"id": string,"is_admin": boolean,"name": string
+                    "auth_user_id": string | null,"created_at": string,"email": string,"id": string,"invited_at": string | null,"is_admin": boolean,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "auth_user_id"?: string | null,"created_at"?: string,"email": string,"id"?: string,"is_admin"?: boolean,"name": string
+                    "auth_user_id"?: string | null,"created_at"?: string,"email": string,"id"?: string,"invited_at"?: string | null,"is_admin"?: boolean,"name": string
                   }
                   Update: {
-                    "auth_user_id"?: string | null,"created_at"?: string,"email"?: string,"id"?: string,"is_admin"?: boolean,"name"?: string
+                    "auth_user_id"?: string | null,"created_at"?: string,"email"?: string,"id"?: string,"invited_at"?: string | null,"is_admin"?: boolean,"name"?: string
                   }
                   Relationships: [
                     
@@ -735,6 +735,9 @@ isOneToOne: false
 "import_lessons":
 { Args: { "p_rows": Json }; Returns: number
                            },
+"invite_person":
+{ Args: { "p_person": string }; Returns: string
+                           },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -756,6 +759,9 @@ isOneToOne: false
 "merge_names":
 { Args: { "p_from": string,"p_into": string }; Returns: undefined
                            },
+"move_target":
+{ Args: { "p_date": string,"p_group": string }; Returns: string
+                           },
 "name_list":
 { Args: { "p_year": number }; Returns: Json
                            },
@@ -764,6 +770,9 @@ isOneToOne: false
                            },
 "notify_announcement":
 { Args: { "p_announcement": string,"p_now"?: string }; Returns: undefined
+                           },
+"notify_reschedule":
+{ Args: { "p_summary": Json }; Returns: undefined
                            },
 "plan_ahead":
 { Args: { "p_until": string }; Returns: number

@@ -19,16 +19,18 @@ insert into auth.users (id, email, aud, role) values
 
 -- Youth: Dev Admin posts, Deacons Leader is the backup. Primary: Dev Admin only.
 delete from public.announcers;
+delete from public.announcements;  -- the local scheduler may have made real ones (rolled back at the end)
 insert into public.announcers (community_id, priority, person_id) values
   ('00000000-0000-0000-0000-00000000c001', 1, '00000000-0000-0000-0000-00000000e001'),
   ('00000000-0000-0000-0000-00000000c001', 2, '00000000-0000-0000-0000-00000000e002'),
   ('00000000-0000-0000-0000-00000000c002', 1, '00000000-0000-0000-0000-00000000e001');
 
--- A Sunday at least a week out; the week after it has a Wednesday activity night.
+-- A Sunday at least a week out; the week after it has a Wednesday activity night that isn't a
+-- building night (so only Youth meets that Wednesday, not Primary).
 create temp table d as
 select s as sun, s + 2 as tue, s + 3 as wed, s + 4 as thu
-  from (select min(x)::date as s from generate_series(public.local_today() + 8, public.local_today() + 14, '1 day') x
-         where extract(dow from x) = 0) q;
+  from (select min(x)::date as s from generate_series(public.local_today() + 8, public.local_today() + 42, '1 day') x
+         where extract(dow from x) = 0 and not public.is_building_night(x::date + 3)) q;
 grant select on d to authenticated;
 
 create function pg_temp.at(p_date date, p_time time) returns timestamptz

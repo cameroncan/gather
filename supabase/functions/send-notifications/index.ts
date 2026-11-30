@@ -38,6 +38,13 @@ function escapeHtml(s: string) {
 	return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+/** What the email's button says, from where it leads. */
+function buttonLabel(url: string) {
+	if (/\/a\/[^/]+$/.test(url)) return 'Open the message';
+	if (/\/login(\?|$)/.test(url)) return 'Sign in to Gather';
+	return 'Open Gather';
+}
+
 /** The plain text, with the link turned into a big button. */
 function html(n: Notice) {
 	const paragraphs = n.body
@@ -46,7 +53,7 @@ function html(n: Notice) {
 		.filter(Boolean)
 		.map((p) => `<p style="margin:0 0 14px">${escapeHtml(p).replace(/\n/g, '<br>')}</p>`);
 	const button = n.url
-		? `<p style="margin:18px 0"><a href="${escapeHtml(n.url)}" style="background:#1b2647;color:#fff4e0;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block">Open the message</a></p>`
+		? `<p style="margin:18px 0"><a href="${escapeHtml(n.url)}" style="background:#1b2647;color:#fff4e0;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block">${buttonLabel(n.url)}</a></p>`
 		: '';
 	const signoff = paragraphs.pop() ?? '';
 	return `<div style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.5;color:#17212c;max-width:520px">${paragraphs.join('')}${button}${signoff}</div>`;

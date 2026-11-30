@@ -28,10 +28,12 @@
 		}
 	}
 
+	// An invitation's button brings people here with their address filled in
+	const invitedEmail = page.url.searchParams.get('email')?.trim().toLowerCase() ?? '';
 	const sentTo = pending();
-	let email = $state(sentTo);
+	let email = $state(invitedEmail || sentTo);
 	let code = $state('');
-	let step = $state<'email' | 'code'>(sentTo ? 'code' : 'email');
+	let step = $state<'email' | 'code'>(sentTo && (!invitedEmail || invitedEmail === sentTo) ? 'code' : 'email');
 	let busy = $state(false);
 	let error = $state('');
 	let resent = $state(false);

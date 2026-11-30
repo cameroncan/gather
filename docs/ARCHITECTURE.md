@@ -244,6 +244,7 @@ or ❌ cancelled.
 | 2026-11-25 | No day-before reminder on the weekly announcement's own day (the weekly one covers tomorrow) |
 | 2026-11-25 | Announcer emails go through an outbox table delivered by the `send-notifications` Edge Function over SMTP (Resend) |
 | 2026-11-27 | Sign-in by a 6-digit email code (works on any device); the email's button still works in the browser that asked |
+| 2026-11-29 | Adding someone emails them an invitation (a button to sign-in with their address filled in); admins can send it again until they sign in |
 | 2026-11-28 | Planned activities move with a changed activity night (same week; Primary by position in the month) and their leaders are emailed, instead of the change being refused |
 | 2026-11-28 | Sent announcements' saved text and data are cleared 7 days after their dates (they can hold home addresses and names) |
 | 2026-11-28 | Names: admins rename, merge and remove in Settings → Names; likely doubles are suggested, never merged automatically |

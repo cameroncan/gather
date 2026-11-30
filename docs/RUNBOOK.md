@@ -18,24 +18,23 @@ select start_time, status, return_message
 select public.generate_gatherings(public.local_today(), public.local_today() + 90);
 ```
 
-## Add a leader (until the admin screens exist)
-```sql
-insert into public.people (name, email) values ('Sister Example', 'example@email.com');
-insert into public.group_leaders (person_id, group_id)
-select p.id, g.id from public.people p, public.groups g
- where p.email = 'example@email.com' and g.name = 'Young Women';
-```
-They can then sign in with that email.
+## Add a leader
+
+In **Settings → People**, click **Add person**, fill in their name and email, tick the groups they
+lead, and click **Add person**. With "Email them an invitation" ticked (the default), Gather emails
+them a button to the sign-in page with their address filled in; they enter the 6-digit code it
+sends.
+
+The list shows each person's groups, Admin, announcer roles, and **Not signed in yet** /
+**Invited (date)** until they sign in. Tap someone to change their details, send the invitation
+again, or remove them. Search finds people by name, email or group ("priests"). If an invitation
+never arrives, check the address, then their spam folder.
 
 ## Make someone an admin / announcer
-```sql
-update public.people set is_admin = true where email = 'example@email.com';
 
-insert into public.announcers (community_id, priority, person_id)   -- 1 = primary, 2 = backup
-select c.id, 1, p.id from public.communities c, public.people p
- where c.slug = 'youth' and p.email = 'example@email.com';
-```
-At least one admin must always remain; the database refuses to remove the last one.
+Tap them in Settings → People and tick **Admin**. Announcers (and a backup) are chosen under
+**Announcers** on the same screen. At least one admin must always remain; the database refuses to
+remove the last one.
 
 ## Add a blackout date
 ```sql

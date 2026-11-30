@@ -9,11 +9,15 @@ insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-000000009001', 'admin@example.com', 'authenticated', 'authenticated'),
   ('00000000-0000-0000-0000-000000009002', 'deacons@example.com', 'authenticated', 'authenticated');
 
--- A Deacons outing at someone's home, and a Priests one, a few days out
+-- A Deacons outing at someone's home, and a Priests one, a few days out (not on a building night,
+-- which has to stay at the church)
+create temp table outing as
+select min(x)::date as d from generate_series(public.local_today() + 3, public.local_today() + 10, '1 day') x
+ where not public.is_building_night(x::date);
 insert into public.gatherings (id, kind, date, title, place_name, private_address, notes)
-values ('00000000-0000-0000-0000-00000000f301', 'oneoff', (now() at time zone 'America/Chicago')::date + 3,
+values ('00000000-0000-0000-0000-00000000f301', 'oneoff', (select d from outing),
         'Pizza night', 'Smith home', '12 Elm Street', 'Gate code 4455'),
-       ('00000000-0000-0000-0000-00000000f302', 'oneoff', (now() at time zone 'America/Chicago')::date + 3,
+       ('00000000-0000-0000-0000-00000000f302', 'oneoff', (select d from outing),
         'Temple trip', null, null, null);
 insert into public.gathering_groups (gathering_id, group_id) values
   ('00000000-0000-0000-0000-00000000f301', '00000000-0000-0000-0000-0000000000a2'),  -- Deacons
